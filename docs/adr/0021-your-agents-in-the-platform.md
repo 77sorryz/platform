@@ -28,7 +28,7 @@ ICE is impact, confidence and ease, each from 1 to 10, multiplied. Nobody has us
   Connectors allows Platform this one action and nothing else (flisk-sh/connectors ADR 0170).
 - "Answer" and "Manage" open `account.flisk.si`.
 - It is about the person and not about one app, so it has no app in its address. In practice it is refused, because it shows real data.
-- It has no line in the menu yet: the menu is shared with the other portals and is changed there. The search finds the screen.
+- Its line in the menu is "MCP", after "Start a project". The menu items of Platform are in `portal.config.tsx`, not in the shared kit.
 
 ## Consequences
 
