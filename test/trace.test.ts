@@ -11,7 +11,7 @@ test('a check that could not be done names the service, never the site or the re
   await res.text();
   await work[0];
   await Promise.all(work);
-  expect(rows.map((r) => r.why).sort()).toEqual(['citable', 'mail', 'pins', 'preview', 'readme', 'stars', 'versions'].map((c) => `${c}: could not be checked`));
+  expect(rows.map((r) => r.why).sort()).toEqual(['citable', 'mail', 'pins', 'preview', 'readme', 'stars', 'versions'].map((c) => `${c}: could not be checked, no usable answer`));
   expect(rows.every((r) => r.route === '/api/check' && r.kind === 'unexpected')).toBe(true);
   expect(JSON.stringify(rows)).not.toContain('jane');
 });

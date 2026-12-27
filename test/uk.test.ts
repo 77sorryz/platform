@@ -17,6 +17,8 @@ const translate = translator(words);
 const INSIDE = /^The person works on |^Its (?:website|code): |^(?:SELECT|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP) |Path=\/|^\{\}=|_(?:mode|sidebar|practice)$|flisk_\{\}|"alg"|Ed25519|EdDSA|Bearer|max-age|SESSION_SECRET|ServiceJwtError|service token|the store answered|^a (?:request|practice session|secret)|^(?:no|not|give|too many)\b(?! practice)[a-z ]*$|remove\(\)|\{\{|Astryx|stylesheet|index\.html has no|needs (?:the Portal|ProjectsProvider)|have no screen|^base is one part|^The first screen has part|^#|^git init|^np[mx] |^Error$|^transform \d+ms/;
 // Answers for account.flisk.si and other services, never on a screen of the platform.
 const FOR_SERVICES = new Set(['Method not allowed.', 'Use GET or POST.', 'Use POST or DELETE.', 'Use GET or DELETE.', 'This token is not accepted here.', 'Only account.flisk.si can ask this.', 'The token does not say the GitHub id.', 'The data could not be read.', 'This token was used before.', 'Too many deletions in this hour. Try again later.', 'Not everything could be stopped or deleted. Try again.', "Copies in our provider's backups", 'They cannot be deleted one by one. They expire by themselves.', 'Links must be a list.', 'Send the fields to change.']);
+// Reasons that go only to Flisk Traces, never to a page.
+const FOR_TRACES = new Set(['{}: one visitor used up its limit', '{}: could not be checked{}', 'no answer in 25 seconds', 'it answered {}', 'the page answered {}', 'the page gave no answer']);
 // Names of products and companies.
 const NAMES = new Set([...[...APIS, ...NO_API].map((p) => p.name), 'OpenAPI', 'JavaScript', 'Flisk Chat', 'Flisk Search', 'Flisk Ship', 'Flisk Fleet', 'Citable, Link Preview, README Score, Email Score', 'Flisk Inference', 'Flisk Analytics', 'Flisk Connectors', 'Fleet', 'LinkedIn', 'YouTube', 'Instagram', 'Mastodon', 'Google Cloud', 'Vercel', 'Netlify', 'Render', 'Fly.io', 'GitHub Pages', 'Cloudflare', 'Flisk', 'Flisk Platform', 'Flisk Business', 'React', 'Next.js', 'React + API', 'Vue', 'Angular', 'AdonisJS', 'GitHub CLI', 'Ship', 'Dockerfile', 'Citable', 'Link Preview', 'README Score', 'Email Domain Score', 'Actions Pin Check', 'Still Supported', 'Ranker', 'Українська', 'English', 'Flisk {}', 'Remove {}' /* the title of an issue on GitHub */]);
 // Sentences that the code puts together from the pieces on the left. Each is written as a person reads it.
@@ -60,7 +62,7 @@ const JOINED: Record<string, string[]> = {
 const isUkrainian = (text: string) => { const to = translate(text); return to !== undefined && /\p{Script=Cyrillic}/u.test(to); };
 
 test('every text a person can read has its Ukrainian in src/uk-words.ts', () => {
-  const missing = [...allTexts()].filter(([t]) => !INSIDE.test(t) && !FOR_SERVICES.has(t) && !NAMES.has(t))
+  const missing = [...allTexts()].filter(([t]) => !INSIDE.test(t) && !FOR_SERVICES.has(t) && !FOR_TRACES.has(t) && !NAMES.has(t))
     .filter(([t]) => !(JOINED[t] ?? [t.replaceAll('{}', 'x-1')]).every(isUkrainian)).map(([t, file]) => `${file}: ${t}`);
   expect(missing).toEqual([]);
 });

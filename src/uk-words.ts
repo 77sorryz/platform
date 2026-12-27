@@ -182,7 +182,6 @@ export const words: Record<string, string> = {
   'Give a site or a repo.': 'Вкажи сайт або репозиторій.',
   'Too many checks. Wait a minute and try again.': 'Забагато перевірок. Зачекай хвилину й спробуй ще раз.',
   'The check answered {}.': 'Перевірка відповіла {0}.',
-  '{}: could not be checked': '{0}: не вдалося перевірити',
   'Checking…': 'Перевіряємо…',
   Checking: 'Перевіряємо',
   'Answered in {n} ms.': 'Відповідь за {0} мс.',
