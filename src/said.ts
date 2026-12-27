@@ -9,18 +9,27 @@ import { apps } from './app-screens.ts';
 let said: Readonly<Record<string, readonly Line[]>> = {};
 const listeners = new Set<() => void>();
 
-export function keep(id: string, lines: readonly Line[]) {
+function put(id: string, lines: readonly Line[]) {
   if (JSON.stringify(said[id]) === JSON.stringify(lines)) return;
   said = { ...said, [id]: lines };
   for (const changed of listeners) changed();
 }
 
+/** A line that is still being asked keeps its last answer, so the menu does not blink while the page asks again. */
+export const keep = (id: string, lines: readonly Line[]) => put(id, lines.map((line) => (line.text === null ? said[id]?.find((l) => l.part === line.part) ?? line : line)));
+
+/** On its own screen the person can change what was answered (deploy again, make a key), so the old answer is dropped there. */
+export const forget = (id: string, part: string) => { if (said[id]) put(id, said[id].filter((l) => l.part !== part)); };
+
+export const saidAbout = (id: string) => said[id];
+
 export const useSaid = () => useSyncExternalStore((changed) => { listeners.add(changed); return () => listeners.delete(changed); }, () => said, () => said);
 
 const TONE = { success: 'good', warning: 'warn', accent: 'warn', error: 'bad', neutral: 'quiet' } as const;
 /** A line's words are worth a place in the menu when they are a state or a number. "No keys yet" stays on the page. */
-function signal({ part, text, dot }: Line): Signal | undefined {
-  if (!text || text === 'Could not check') return undefined;
+function signal({ part, text, dot, isWider }: Line): Signal | undefined {
+  // A number of a whole domain is not this app's number, and the menu has no room to say so.
+  if (!text || isWider || text === 'Could not check') return undefined;
   if (part === 'checks' && dot === 'warning') return { text, tone: 'bad' };
   if (dot) return { text, tone: TONE[dot] };
   return /^(Keys: )?[\d,]+$/.test(text) ? { text, tone: 'quiet' } : undefined;

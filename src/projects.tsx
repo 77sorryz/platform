@@ -8,7 +8,7 @@ import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
-import { useSaid, withSaid } from './said.ts';
+import { forget, useSaid, withSaid } from './said.ts';
 import { count, countSignIn, setPractice as tellSteps } from './steps.ts';
 import { choose, inLanguage, keepNames, otherLanguage, say } from './language.ts';
 
@@ -73,6 +73,7 @@ export function useLive(): Live {
   const { projects, askDelete } = useProjects();
   const { path, query } = useRoute();
   const said = useSaid();
+  useEffect(() => { const open = apps.read(path); if (open?.part) forget(open.id, open.part); }, [path]);
   const to = inLanguage(otherLanguage.lang, path, query);
   const services = useMemo(findServices, []);
   // The address has another language now: the menu item was pressed. The page is opened again in it.
