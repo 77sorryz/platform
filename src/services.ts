@@ -148,7 +148,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'readme', host: 'readme.flisk.si', name: 'README', product: 'README Score', icon: '/icons/readme-checker.svg', group: 'Check',
-    read: ({ repo, results, busy }) => (repo ? scored(results.readme, busy, { good: 80, noun: 'A clear README', page: open('Report', `https://readme.flisk.si/${repo}`) }) : null) ?? NEED_REPO,
+    read: ({ repo, results, busy }) => (repo ? none(results.readme, 'The repository is private or not there') ?? scored(results.readme, busy, { good: 80, noun: 'A clear README', page: open('Report', `https://readme.flisk.si/${repo}`) }) : null) ?? NEED_REPO,
   },
   {
     id: 'gel', host: 'gel.flisk.si', name: 'Pull request guard', product: 'GEL', icon: '/icons/gel.svg', group: 'Check',
