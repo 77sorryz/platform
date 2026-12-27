@@ -1,4 +1,5 @@
 // The first thing on a project page: how the app is doing, one line for each screen of the menu (docs/adr/0019). A line opens its screen.
+import { useEffect } from 'react';
 import { Avatar } from '@astryxdesign/core/Avatar';
 import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -9,6 +10,7 @@ import { analyticsDomain, isShipHost } from '../worker/hosts.js';
 import { pictureUrl } from '../kit/config.ts';
 import type { ComputersAnswer, KeysAnswer, Project, VisitorsAnswer } from './api.ts';
 import { apps } from './app-screens.ts';
+import { keep } from './said.ts';
 import { deployFacts, stateOf } from './deploy-state.ts';
 import { useAsked, type Asked } from './ServiceScreen.tsx';
 import { readWires, type Known } from './services.ts';
@@ -16,7 +18,7 @@ import { visitorsPath } from './visitors.ts';
 
 /** `text` is null while it is asked. */
 export interface Say { text: string | null; dot?: StatusDotVariant }
-export interface Line extends Say { part: string; about: string }
+export interface Line extends Say { part: string; about: string; /** The number counts a whole domain, not this app alone. */ isWider?: boolean }
 
 const WAIT: Say = { text: null };
 const of = <T,>({ data, error }: Pick<Asked<T>, 'data' | 'error'>, say: (d: T) => Say): Say => (data ? say(data) : error ? { text: 'Did not load' } : WAIT);
@@ -56,11 +58,12 @@ export function readGlance({ known, visitors, canCount, keys, computers }: Facts
     // "All good" is said only when every check answered.
     return wires.some((w) => w.state === 'unknown') || wanted.some((id) => !results[id]) ? { text: 'Some could not be checked' } : { text: 'All good', dot: 'success' };
   };
+  const isWider = Boolean(visitors.data?.stats && visitors.data.domain !== analyticsDomain(site));
   const service = (say: () => Say): Say => (isPractice ? { text: 'Not in practice' } : say());
   return [
     deploy(),
     // Counted under the domain above this one, the number is not of this app alone.
-    { part: 'visitors', about: visitors.data?.stats && visitors.data.domain !== analyticsDomain(site) ? `All of ${visitors.data.domain}, the last 7 days` : 'The last 7 days', ...service(() => (canCount ? of(visitors, (v) => ({ text: v.stats ? v.stats.visitors.toLocaleString('en') : 'Not counted yet' })) : { text: 'Not counted yet' })) },
+    { part: 'visitors', about: isWider ? `All of ${visitors.data?.domain}, the last 7 days` : 'The last 7 days', ...(isWider && { isWider }), ...service(() => (canCount ? of(visitors, (v) => ({ text: v.stats ? v.stats.visitors.toLocaleString('en') : 'Not counted yet' })) : { text: 'Not counted yet' })) },
     { part: 'keys', about: 'A free AI model for your app', ...service(() => of(keys, (k) => ({ text: k.keys.length ? `Keys: ${k.keys.length}` : 'No keys yet' }))) },
     { part: 'checks', about: 'AI answers, links, README, email', ...checks() },
     { part: 'computers', about: 'Where your agents work', ...service(() => of(computers, (c) => {
@@ -81,6 +84,8 @@ export function Glance({ p, known, turn }: { p: Project; known: Known; turn: num
   const keys = useAsked<KeysAnswer>(known.isPractice ? '' : '/api/keys', turn);
   const computers = useAsked<ComputersAnswer>(known.isPractice ? '' : '/api/computers', turn);
   const lines = readGlance({ known, visitors, canCount: Boolean(path), keys, computers });
+  // The menu says the same while the person is on another screen of this app. A practice session's answers are not the app's.
+  useEffect(() => { if (!known.isPractice) keep(p.id, lines); });
   return (
     <List hasDividers edge="flush" header={<Heading level={2}>Your app now</Heading>}>
       {lines.map(({ part, about, text, dot }) => {
