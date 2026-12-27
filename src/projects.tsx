@@ -8,7 +8,7 @@ import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
-import { inLanguage, keepNames, otherLanguage, say } from './language.ts';
+import { choose, inLanguage, keepNames, otherLanguage, say } from './language.ts';
 
 interface Shared {
   /** null: not read yet. */
@@ -69,9 +69,9 @@ export function useLive(): Live {
   const { path, query } = useRoute();
   const to = inLanguage(otherLanguage.lang, path, query);
   const services = useMemo(findServices, []);
-  // The address has another language now: the page is opened again in it (language.ts reads it).
+  // The address has another language now: the menu item was pressed. The page is opened again in it.
   const asked = query.get('lang');
-  useEffect(() => { if (asked === otherLanguage.lang) location.reload(); }, [asked]);
+  useEffect(() => { if (asked === otherLanguage.lang) { choose(otherLanguage.lang); location.reload(); } }, [asked]);
   return useMemo(() => ({
     // One app is chosen, and the menu is about it. Choosing another one keeps the screen (docs/adr/0017).
     ...apps.live(projects, path, { label: 'Your project', placeholder: 'Choose a project' }),
