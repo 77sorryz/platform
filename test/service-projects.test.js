@@ -1,7 +1,7 @@
 // What Ship and Analytics may do for a person with a signed token: list their projects, and add one. Nothing else (ADR 0151).
 import { Database } from 'bun:sqlite';
 import { beforeAll, describe, expect, spyOn, test } from 'bun:test';
-import { handle } from '../worker/index.ts';
+import deployed, { handle } from '../worker/index.ts';
 import { Deletions } from '../worker/person.js';
 import { Account } from '../worker/projects.js';
 import { CALLERS } from '../worker/service-callers.js';
@@ -158,5 +158,17 @@ describe('what no service can do', () => {
     const env = makeEnv();
     for (const iss of ['ship', 'analytics', 'account']) expect((await send(env, 'GET', await token('check', { iss, why: 'cleanup' }), { path: '/fs1/check' })).status).toBe(204);
     expect((await send(env, 'GET', await token('check', { iss: 'stranger', why: 'cleanup' }), { path: '/fs1/check' })).status).toBe(401);
+  });
+});
+
+describe('when the storage fails', () => {
+  // On 2026-12-26 the free storage rows of the account ran out, and this crashed the Worker (docs/adr/0020).
+  test.each([['GET', 'project_list', undefined], ['POST', 'project_add', { site: 'shop.com' }]])('%s is answered with 503 and plain words', async (method, action, body) => {
+    const now = Date.now();
+    const down = { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error('storage is over its limit'); } }) };
+    const req = new Request(`${ORIGIN}/service/projects`, { method, headers: { authorization: `Bearer ${await token(action, {}, now)}` }, body: body && JSON.stringify(body) });
+    const res = await quiet(() => deployed.fetch(req, { ...makeEnv(), ACCOUNTS: down }, { waitUntil: () => {} }));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'Flisk Platform cannot reach its storage right now. Try again later.' });
   });
 });

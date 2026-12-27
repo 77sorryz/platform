@@ -67,6 +67,7 @@ export const words: Record<string, string> = {
   'Sign in first.': 'Спершу увійди.',
   'You switched to {} in another tab. Reload this page to go on.': 'В іншій вкладці вибрано акаунт {0}. Перезавантаж сторінку, щоб продовжити.',
   'This page is out of date. Reload it to go on.': 'Сторінка застаріла. Перезавантаж її, щоб продовжити.',
+  'Flisk Platform cannot reach its storage right now. Try again later.': 'Flisk Platform зараз не має доступу до свого сховища. Спробуй пізніше.',
   'Something broke on our side. Try again.': 'Щось зламалося на нашому боці. Спробуй ще раз.',
 
   // ---- the first page and the list of projects
