@@ -1,5 +1,8 @@
-// The agents a person connected to Flisk Connectors, what they did and what waits for a yes (docs/adr/0021). It only reads: a yes, a no
-// and a disconnect are on account.flisk.si. The servers a person keeps are in their own browser, on mcps.flisk.si.
+// MCP in the platform: the servers a person keeps, and the agents they connected to Flisk Connectors, what they did and what waits for a yes (docs/adr/0021). It only reads: a yes, a no
+// and a disconnect are on account.flisk.si. The first tab has the servers themselves (docs/adr/0023).
+import { Banner } from '@astryxdesign/core/Banner';
+import { EmptyState } from '@astryxdesign/core/EmptyState';
+import { Tab, TabList } from '@astryxdesign/core/TabList';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { Collapsible } from '@astryxdesign/core/Collapsible';
@@ -7,20 +10,18 @@ import { List, ListItem } from '@astryxdesign/core/List';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { CpuChipIcon } from '@heroicons/react/24/outline';
-import { Cover, Covers } from '../../kit/Show.tsx';
-import { Empty } from '../../kit/states.tsx';
+import { Page } from '../../kit/Page.tsx';
+import { go, useRoute } from '../../kit/router.ts';
+import { Empty, Failed, LoadingRows } from '../../kit/states.tsx';
 import type { Agent, AgentsAnswer } from '../api.ts';
 import { agoOf, dayOf } from '../days.ts';
 import { useProjects } from '../projects.tsx';
-import { ServiceScreen, useAsked } from '../ServiceScreen.tsx';
+import { McpServers } from '../McpServers.tsx';
+import { PracticeBanner } from '../PracticeBanner.tsx';
+import { useAsked } from '../ServiceScreen.tsx';
 
 const SERVICE = { name: 'Flisk Connectors', url: 'https://account.flisk.si/', picture: 'connectors' };
 const CONNECT = 'https://mcps.flisk.si/#one';
-const PLACES = [
-  { title: 'My cabinet', picture: 'library', color: 'teal', href: 'https://mcps.flisk.si/cabinet/', text: 'The servers you keep in this browser, and one block that adds them all' },
-  { title: 'All MCP servers', picture: 'awesome', color: 'orange', href: 'https://mcps.flisk.si/', text: 'By Flisk and by the companies themselves, each with one line to copy' },
-  { title: 'One address for all of Flisk', picture: 'connectors', color: 'blue', href: CONNECT, text: 'Sign in once, and tick what the agent may use' },
-] as const;
 
 /** When the agent was last here, and how much it did today. */
 export const activityOf = (a: Agent) => [a.lastUsed ? `Last used ${agoOf(a.lastUsed)}` : 'Not used yet', `Calls today: ${a.callsToday}`, `Connected on ${dayOf(a.created)}`].join(' · ');
@@ -56,28 +57,35 @@ const One = ({ agent: a }: { agent: Agent }) => (
   </VStack>
 );
 
-const Places = () => (
-  <VStack gap={5}>
-    <Heading level={2}>Add more tools</Heading>
-    <Covers columns={3}>
-      {PLACES.map((p) => <Cover key={p.title} title={p.title} href={p.href} isExternal picture={p.picture} color={p.color}><Text color="secondary">{p.text}</Text></Cover>)}
-    </Covers>
-  </VStack>
-);
-
-export default function Mcp() {
+function Agents() {
   const { practice } = useProjects();
   const asked = useAsked<AgentsAnswer>(practice && !practice.active ? '/api/agents' : '');
-  const manage = <Button label="Manage" aria-label="Manage: Flisk Account" href={SERVICE.url} target="_blank" rel="noopener" />;
+  if (practice?.active) return <EmptyState title="Not in practice" description="This screen shows your real data, and practice has none." headingLevel={2} />;
+  if (!asked.data) return asked.error ? <Failed message={asked.error} onRetry={() => { void asked.load(); }} /> : <LoadingRows rows={3} label="Loading" />;
+  const { agents, waiting } = asked.data;
   return (
-    <ServiceScreen title="MCP" about="Your agents, what they did, and what waits for you" service={SERVICE} asked={asked} actions={manage}>
-      {({ agents, waiting }) => (<>
-        {waiting.length > 0 && <Waiting waiting={waiting} />}
-        {agents.length === 0
-          ? <Empty icon={CpuChipIcon} title="No agent is connected" message="Add one address to Claude, Cursor or another app and sign in. It appears here with what it did." action={<Button variant="primary" label="Connect an agent" href={CONNECT} target="_blank" rel="noopener" />} />
-          : <VStack gap={6}><Heading level={2}>Your agents</Heading>{agents.map((a) => <One key={`${a.name} ${a.created}`} agent={a} />)}</VStack>}
-        <Places />
-      </>)}
-    </ServiceScreen>
+    <VStack gap={8}>
+      {asked.error && <Banner status="warning" title={asked.error} />}
+      {waiting.length > 0 && <Waiting waiting={waiting} />}
+      {agents.length === 0
+        ? <Empty icon={CpuChipIcon} title="No agent is connected" message="Add one address to Claude, Cursor or another app and sign in. It appears here with what it did." action={<Button variant="primary" label="Connect an agent" href={CONNECT} target="_blank" rel="noopener" />} />
+        : <VStack gap={6}><Heading level={2}>Your agents</Heading>{agents.map((a) => <One key={`${a.name} ${a.created}`} agent={a} />)}</VStack>}
+    </VStack>
+  );
+}
+
+export default function Mcp() {
+  const { query } = useRoute();
+  const tab = query.get('tab') === 'agents' ? 'agents' : 'servers';
+  const setTab = (next: string) => go(next === 'agents' ? '/agents?tab=agents' : '/agents', { replace: true });
+  return (
+    <Page title="MCP" about="Tools for your agents, and what your agents did" width="mixed"
+      actions={tab === 'agents' ? <Button label="Manage" aria-label="Manage: Flisk Account" href={SERVICE.url} target="_blank" rel="noopener" /> : undefined}
+      bar={<TabList value={tab} onChange={setTab}><Tab value="servers" label="Servers" /><Tab value="agents" label="Agents" /></TabList>}>
+      <VStack gap={8}>
+        <PracticeBanner />
+        {tab === 'agents' ? <Agents /> : <McpServers />}
+      </VStack>
+    </Page>
   );
 }

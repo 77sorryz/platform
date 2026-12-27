@@ -24,7 +24,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | **Ukrainian** | The whole console in Ukrainian or English. Choose under **Language** in the menu ([ADR 0016](docs/adr/0016-the-platform-speaks-ukrainian-when-you-choose-it.md)) |
 | **One menu** | Choose an app on top of the menu. Its Overview, Chat, Deploy, AI and keys, Visitors, Checks and Computers open right here, and changing the app keeps the screen ([ADR 0017](docs/adr/0017-one-menu-the-screens-move-in-the-services-stay.md)) |
 | **Search** | At `/search`: your keys of the Flisk Search API, and your own sites in its index, with the reason why a page is left out ([ADR 0022](docs/adr/0022-every-product-has-an-api.md)) |
-| **MCP** | At `/agents`: the agents you connected to Flisk Connectors, what they did, and what waits for your yes. Read only ([ADR 0021](docs/adr/0021-your-agents-in-the-platform.md)) |
+| **MCP** | At `/agents`: MCP servers to keep and add to your app with one block ([ADR 0023](docs/adr/0023-mcp-inside-the-platform.md)), and the agents you connected to Flisk Connectors with what they did, read only ([ADR 0021](docs/adr/0021-your-agents-in-the-platform.md)) |
 | **Compare clouds** | Each Flisk product next to the closest idea in AWS, Google Cloud and Vercel |
 
 ## What it does not do yet
