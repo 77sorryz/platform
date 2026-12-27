@@ -8,6 +8,7 @@ import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
+import { useSaid, withSaid } from './said.ts';
 import { count, countSignIn, setPractice as tellSteps } from './steps.ts';
 import { choose, inLanguage, keepNames, otherLanguage, say } from './language.ts';
 
@@ -71,16 +72,21 @@ const findServices = () => catalog.flatMap((g) => g.items.map((i) => ({ id: `${g
 export function useLive(): Live {
   const { projects, askDelete } = useProjects();
   const { path, query } = useRoute();
+  const said = useSaid();
   const to = inLanguage(otherLanguage.lang, path, query);
   const services = useMemo(findServices, []);
   // The address has another language now: the menu item was pressed. The page is opened again in it.
   const asked = query.get('lang');
   useEffect(() => { if (asked === otherLanguage.lang) { choose(otherLanguage.lang); location.reload(); } }, [asked]);
-  return useMemo(() => ({
+  return useMemo(() => {
     // One app is chosen, and the menu is about it. Choosing another one keeps the screen (docs/adr/0017).
-    ...apps.live(projects, path, { label: 'Your project', placeholder: 'Choose a project' }),
+    const live = apps.live(projects?.map((p) => ({ ...p, about: p.site || p.repo })) ?? null, path, { label: 'Your project', placeholder: 'Choose a project' });
+    const open = apps.read(path);
+    const id = projects?.some((p) => p.id === open?.id) ? open?.id : undefined;
+    return ({
+    ...withSaid(live, id, id === undefined ? undefined : said[id]),
     menu: [{ title: 'Language', items: [{ label: otherLanguage.label, to, icon: LanguageIcon, picture: 'translate' }] }],
     find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
-  }), [projects, path, askDelete, to, services]);
+    }); }, [projects, path, askDelete, to, services, said]);
 }
