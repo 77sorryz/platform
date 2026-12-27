@@ -139,6 +139,7 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   try {
     if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length), url.searchParams.has('log')));
     const isList = reading && what === '/deployments';
+    if (reading && what === '/apps') return json({ apps: await client.apps() });
     if (!isList && !(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop' || what === '/starter'))) return fail(405, 'Method not allowed.');
     const body = reading ? null : await req.json().catch(() => null) as { repo?: string; isPractice?: boolean } | null;
     // The page still says that nothing is real, and practice was left in another tab or ended. Then nothing real may start or stop.
@@ -219,7 +220,7 @@ async function practice(call: ApiCall<Env>, id: string | null) {
 
 const worker = createWorker<Env>({
   slug: 'platform',
-  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop', '/api/ship/starter', ...(PATHS as string[])],
+  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop', '/api/ship/starter', '/api/ship/apps', ...(PATHS as string[])],
   // Anyone may check a site (docs/adr/0003-live-checks.md).
   open: (call) => (call.url.pathname === '/api/check' && (call.req.method === 'GET' || call.req.method === 'HEAD') ? check(call) : null),
   async api(call): Promise<Response | null> {

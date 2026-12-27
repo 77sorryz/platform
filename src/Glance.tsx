@@ -18,7 +18,7 @@ import { visitorsPath } from './visitors.ts';
 
 /** `text` is null while it is asked. */
 export interface Say { text: string | null; dot?: StatusDotVariant }
-export interface Line extends Say { part: string; about: string; /** The number counts a whole domain, not this app alone. */ isWider?: boolean }
+export interface Line extends Say { part: string; about: string; /** The number counts a whole domain, not this app alone. */ isWider?: boolean; /** Shorter or other words for the menu. */ menu?: string; /** The number over the last days, for the small line in the menu. */ trend?: number[] }
 
 const WAIT: Say = { text: null };
 const of = <T,>({ data, error }: Pick<Asked<T>, 'data' | 'error'>, say: (d: T) => Say): Say => (data ? say(data) : error ? { text: 'Did not load' } : WAIT);
@@ -30,6 +30,13 @@ export interface Facts {
   canCount: boolean;
   keys: Pick<Asked<KeysAnswer>, 'data' | 'error'>;
   computers: Pick<Asked<ComputersAnswer>, 'data' | 'error'>;
+}
+
+/** How much of today's free requests is left, and the person's own requests of the last two weeks. */
+function leftOf(k: KeysAnswer | null): Pick<Line, 'menu' | 'trend'> {
+  if (!k?.today) return {};
+  const left = Math.max(0, Math.round(((k.today.limit - k.today.used) / k.today.limit) * 100));
+  return { menu: `${left}% left`, trend: k.usage?.daily.slice(-14).map((d) => d.requests) };
 }
 
 /** What each line says, from what is known. Pure, so a line never says more than a service did. */
@@ -63,8 +70,8 @@ export function readGlance({ known, visitors, canCount, keys, computers }: Facts
   return [
     deploy(),
     // Counted under the domain above this one, the number is not of this app alone.
-    { part: 'visitors', about: isWider ? `All of ${visitors.data?.domain}, the last 7 days` : 'The last 7 days', ...(isWider && { isWider }), ...service(() => (canCount ? of(visitors, (v) => ({ text: v.stats ? v.stats.visitors.toLocaleString('en') : 'Not counted yet' })) : { text: 'Not counted yet' })) },
-    { part: 'keys', about: 'A free AI model for your app', ...service(() => of(keys, (k) => ({ text: k.keys.length ? `Keys: ${k.keys.length}` : 'No keys yet' }))) },
+    { part: 'visitors', trend: visitors.data?.stats?.series.slice(-14).map((d) => d.visitors), about: isWider ? `All of ${visitors.data?.domain}, the last 7 days` : 'The last 7 days', ...(isWider && { isWider }), ...service(() => (canCount ? of(visitors, (v) => ({ text: v.stats ? v.stats.visitors.toLocaleString('en') : 'Not counted yet' })) : { text: 'Not counted yet' })) },
+    { part: 'keys', about: 'A free AI model for your app', ...(!isPractice && leftOf(keys.data)), ...service(() => of(keys, (k) => ({ text: k.keys.length ? `Keys: ${k.keys.length}` : 'No keys yet' }))) },
     { part: 'checks', about: 'AI answers, links, README, email', ...checks() },
     { part: 'computers', about: 'Where your agents work', ...service(() => of(computers, (c) => {
       const running = c.computers.filter((x) => !x.isUnsure).length;

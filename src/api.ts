@@ -44,6 +44,7 @@ export const startPractice = () => call<PracticeState>('/api/practice', { method
 export const resetPractice = () => call<PracticeState>('/api/practice/reset', { method: 'POST' });
 export const leavePractice = () => call<PracticeState>('/api/practice', { method: 'DELETE' });
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
+export const shipApps = () => call<{ apps: { repo: string; status: string | null; sleeping: boolean }[] }>('/api/ship/apps').then((b) => b.apps);
 export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/ship?${new URLSearchParams({ repo })}`);
 export const shipDeployment = (id: string) => call<Deployment>(`/api/ship/deployments/${id}`);
 // `isPractice` is what the page shows. The Worker refuses when practice was left in another tab, so a page that says "nothing starts" starts nothing.
@@ -87,7 +88,7 @@ export async function runCheck(target: Target, onResult: (r: Result) => void, si
 
 // The screens of other services (docs/adr/0017). Keys and computers belong to the person, not to one project.
 export interface AiKey { id: string; name: string; prefix: string; last4: string; created: string; lastUsed: string | null }
-export interface KeysAnswer { keys: AiKey[]; /** null: the numbers could not be read. */ usage: { requests: number; daily: { date: string; requests: number }[] } | null }
+export interface KeysAnswer { keys: AiKey[]; /** null: the numbers could not be read. */ usage: { requests: number; daily: { date: string; requests: number }[] } | null; /** The free requests of today, shared by everybody. */ today?: { used: number; limit: number } | null }
 export const createKey = (name: string) => call<{ id: string; name: string; /** Shown once, and kept nowhere. */ key: string }>('/api/keys', { method: 'POST', body: { name } });
 export const removeKey = (id: string) => call<{ removed: true }>(`/api/keys/${encodeURIComponent(id)}`, { method: 'DELETE' });
 

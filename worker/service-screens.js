@@ -44,6 +44,8 @@ export function keys(env, who, now) {
       return {
         keys: list.map(({ id, name, prefix, last4, created, lastUsed }) => ({ id, name, prefix, last4, created, lastUsed })),
         usage: usage && { requests: usage.totals.requests, daily: usage.daily.map(({ date, requests }) => ({ date, requests })) },
+        // The daily limit of the free model is shared by everybody, so what is left of it is left for this person too.
+        ...(usage?.today?.limit ? { today: { used: usage.today.used, limit: usage.today.limit } } : {}),
       };
     },
     async create({ body }) {

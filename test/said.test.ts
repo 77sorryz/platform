@@ -1,7 +1,7 @@
 // The menu says what a service answered, and nothing else.
 import { expect, test } from 'bun:test';
 import { apps } from '../src/app-screens.ts';
-import { forget, keep, saidAbout, withSaid } from '../src/said.ts';
+import { keep, saidAbout, withSaid } from '../src/said.ts';
 
 const live = apps.live([{ id: 'a', name: 'A' }], '/p/a', { label: 'Your project', placeholder: 'Choose a project' });
 const line = (part: string, text: string | null, dot?: 'success' | 'warning' | 'error') => ({ part, about: '', text, dot });
@@ -23,11 +23,10 @@ test('nothing answered yet leaves the menu as it is', () => {
   expect(withSaid(live, 'a', undefined)).toBe(live);
 });
 
-test('asking again keeps the last answer, a screen of its own drops it, and a whole domain is not this app', () => {
+test('asking again keeps the last answer, the menu has its own words, and a whole domain is not this app', () => {
   keep('a', [line('computers', 'Running: 1', 'success')]);
   keep('a', [line('computers', null)]);
   expect(saidAbout('a')?.[0]?.text).toBe('Running: 1');
-  forget('a', 'computers');
-  expect(saidAbout('a')).toEqual([]);
+  expect(signalOf(withSaid(live, 'a', [{ ...line('keys', 'Keys: 2'), menu: '62% left', trend: [1, 2] }]), 'keys')).toEqual({ text: '62% left', tone: 'quiet', trend: [1, 2] });
   expect(signalOf(withSaid(live, 'a', [{ ...line('visitors', '12,000'), isWider: true }]), 'visitors')).toBeUndefined();
 });

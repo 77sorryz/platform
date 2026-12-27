@@ -43,6 +43,11 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
   };
   return {
     find,
+    /** Every app of this person, only as much as a status dot needs. */
+    async apps() {
+      const { projects = [] } = await list();
+      return projects.map((p) => ({ repo: p.repo, status: p.status, sleeping: p.sleeping }));
+    },
     deployment,
     /** The last deploys of the app of a repository, newest first. */
     async earlier(repo) {
