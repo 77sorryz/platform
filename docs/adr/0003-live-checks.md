@@ -21,6 +21,7 @@ You type a website and see its state in a few seconds, with no sign-in. The plat
 2. **It cannot be used to reach private places.** Only public host names on the normal `https` port. No IP addresses, ports, user names or local names. Every redirect is checked by the same rule. Each answer has a time limit, and at most 512 KB of a page is read.
 3. **It is polite.** A result is kept for 5 minutes, so a refresh does not reach the site again. One visitor can start 20 checks a minute.
 4. **"Unknown" is an answer.** When a check fails, the platform says it could not check. It never shows a guess or an old number as new.
+   When the site opens and one of our services gives no answer, Flisk Traces hears of it. A service that works and says that it cannot judge a site that does not open is not our fault, so that is not reported (since 2026-12-27; `test/trace-dead-site.test.ts`).
 5. Flisk's own services are called through Worker service bindings: faster, and not counted against the shared daily request limit.
 
 ## Consequences

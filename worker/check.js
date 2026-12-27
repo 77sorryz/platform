@@ -76,13 +76,17 @@ export async function checkSite(site, { fetch: fetchFn = fetch, clock = () => pe
 }
 
 // An answer from another Flisk service, over its service binding. `unknown` when it does not answer: never a made-up number.
+// `answered` then says that the service itself works, and could not judge this one address.
 async function ask(check, name, binding, url, ip, read) {
+  let answered = false;
   try {
     if (!binding) throw new Error('no binding');
     const res = await binding.fetch(new Request(url, { headers: { 'user-agent': AGENT, ...(ip && { 'cf-connecting-ip': ip }) }, signal: AbortSignal.timeout(25_000) }));
-    return { check, state: 'ok', ...read(await res.json(), res) };
+    const body = await res.json();
+    answered = res.status < 500;
+    return { check, state: 'ok', ...read(body, res) };
   } catch {
-    return { check, state: 'unknown', message: `${name} could not check this right now.` };
+    return { check, state: 'unknown', message: `${name} could not check this right now.`, ...(answered && { answered }) };
   }
 }
 const needOk = (body, res) => { if (!res.ok || body.error) throw new Error(`answered ${res.status}`); };
