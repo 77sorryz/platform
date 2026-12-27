@@ -113,6 +113,11 @@ export class PracticeDesk {
     this.rows('CREATE TABLE IF NOT EXISTS starts (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who))');
     this.rows('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, person INTEGER, expires INTEGER NOT NULL)');
     this.rows('CREATE TABLE IF NOT EXISTS tokens (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)');
+    // Every call cleans up, so each of these finds its rows by an index. Without one, a call read every session of the last 30 days, and all
+    // Durable Objects of the account share 5,000,000 rows read a day (docs/adr/0011). test/practice-reads.test.js checks it.
+    this.rows('CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires)');
+    this.rows('CREATE INDEX IF NOT EXISTS sessions_person ON sessions(person)');
+    this.rows('CREATE INDEX IF NOT EXISTS tokens_exp ON tokens(exp)');
     const today = new Date(b.now).toISOString().slice(0, 10);
     this.rows('DELETE FROM starts WHERE day < ?', today);
     this.rows('DELETE FROM sessions WHERE expires <= ?', b.now);
@@ -134,8 +139,8 @@ export class PracticeDesk {
     const used = this.rows('SELECT n FROM starts WHERE day = ? AND who = ?', today, who)[0]?.n ?? 0;
     if (used >= limit) return json({ ok: false, error: b.person ? `You can start ${limit} practice sessions a day. Try again tomorrow, or use the one you have.` : 'Too many practice sessions today.' });
     this.rows('INSERT INTO starts (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1', today, who);
-    // Kept for as long as the longest a session can last, so deleting a person's data finds it.
-    this.rows('INSERT INTO sessions (id, person, expires) VALUES (?, ?, ?)', b.id, b.person ?? null, b.now + LIMITS.maxMs);
+    // Kept for as long as the longest a session can last, so deleting a person's data finds it. Learn's belong to nobody and are not kept.
+    if (b.person) this.rows('INSERT INTO sessions (id, person, expires) VALUES (?, ?, ?)', b.id, b.person, b.now + LIMITS.maxMs);
     return json({ ok: true });
   }
 }

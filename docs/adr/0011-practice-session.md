@@ -29,3 +29,11 @@ Status: Accepted (2026-12-24). Builds lane B2 of flisk-sh/connectors ADR 0151, w
 ## Rollout
 
 `worker/service-jwt.js` here is a copy of the connectors branch of #421 until it merges; the sync check is red until then. Platform needs a new Durable Object migration (`v3`).
+
+## Changed on 2026-12-27: the count reads only the rows it needs
+
+All Durable Objects of the account share 5,000,000 rows read a day, and on December 26 another service used them all, which stopped every object until midnight UTC. `PracticeDesk` had the same kind of question as that service, at a size that did no harm yet: each call walked through every session of the last 30 days to find the expired ones. At Learn's limit of 100 sessions a day that is up to 3,000 rows for each call, and up to four calls for each session: about 1,200,000 rows a day. That is a calculation. Measured on December 26, until that stop at about 18:30 UTC: no Worker but that service read more than 575 rows (flisk-sh/gel#729).
+
+- The clean-up and the search by person use an index.
+- Learn's sessions are no longer written into the list. It exists to delete a person's data, and Learn's belong to nobody. The count of the day still includes them.
+- `test/practice-reads.test.js` asks SQLite how it answers each question and fails when one walks through a table.
