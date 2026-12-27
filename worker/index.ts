@@ -69,7 +69,11 @@ async function check({ req, env, ctx, url, now, deps }: OpenCall<Env>) {
     // The answer is a 200 even when a Flisk service did not answer, so it is reported here: which service, never which site or repository. The checks in ELSEWHERE ask other servers, not ours.
     // A service that works and cannot judge a site that does not open is not a fault of ours.
     const siteOpens = results.every((r) => r.check !== 'site' || r.state === 'ok');
-    for (const r of results) if (r.state === 'unknown' && !ELSEWHERE.has(r.check) && (siteOpens || !r.answered || !ABOUT_SITE.has(r.check))) sendTrace(env, ctx, { route: '/api/check', kind: 'unexpected', why: `${r.check}: could not be checked` });
+    for (const r of results) {
+      if (r.state !== 'unknown' || ELSEWHERE.has(r.check) || r.why === 'page' || (!siteOpens && r.answered && ABOUT_SITE.has(r.check))) continue;
+      if (r.why === 'limit') sendTrace(env, ctx, { route: '/api/check', kind: 'capped', why: `${r.check}: one visitor used up its limit` });
+      else sendTrace(env, ctx, { route: '/api/check', kind: 'unexpected', why: `${r.check}: could not be checked${r.why ? `, ${r.why}` : ''}` });
+    }
     // A failed check is tried again next time, so only a complete result is kept.
     if (cache && results.every((r) => r.state !== 'unknown')) await cache.put(key, new Response(lines.join(''), { headers: { ...type, 'cache-control': 'public, max-age=300' } }));
   })();

@@ -76,7 +76,8 @@ export async function checkSite(site, { fetch: fetchFn = fetch, clock = () => pe
 }
 
 // An answer from another Flisk service, over its service binding. `unknown` when it does not answer: never a made-up number.
-// `answered` then says that the service itself works, and could not judge this one address.
+// `answered` then says that the service itself works, and could not judge this one address. `why` is for Flisk Traces: a short reason
+// without the address, or 'limit' (this visitor used up the service's limit) or 'page' (the page itself turned the service away).
 async function ask(check, name, binding, url, ip, read) {
   let answered = false;
   try {
@@ -85,11 +86,20 @@ async function ask(check, name, binding, url, ip, read) {
     const body = await res.json();
     answered = res.status < 500;
     return { check, state: 'ok', ...read(body, res) };
-  } catch {
-    return { check, state: 'unknown', message: `${name} could not check this right now.`, ...(answered && { answered }) };
+  } catch (error) {
+    const why = error instanceof Unread ? error.message : error?.name === 'TimeoutError' ? 'no answer in 25 seconds' : 'no usable answer';
+    return { check, state: 'unknown', message: `${name} could not check this right now.`, why, ...(answered && { answered }) };
   }
 }
-const needOk = (body, res) => { if (!res.ok || body.error) throw new Error(`answered ${res.status}`); };
+class Unread extends Error {}
+const needOk = (body, res) => {
+  if (res.status === 429) throw new Unread('limit');
+  if (!res.ok) throw new Unread(`it answered ${res.status}`);
+  if (!body.error) return;
+  // Link Preview's report holds the status that the page gave it. A page may refuse a checker, or be no web page at all.
+  const status = Number(body.status) || 0;
+  throw new Unread(status >= 200 && status < 500 ? 'page' : status ? `the page answered ${status}` : 'the page gave no answer');
+};
 const score = (check, name, binding, url, ip, pick) => ask(check, name, binding, url, ip, (body, res) => {
   needOk(body, res);
   if (typeof body.score !== 'number') throw new Error('no score');
