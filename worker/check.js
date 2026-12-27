@@ -118,11 +118,18 @@ export const checkPreview = (site, env, ip) =>
     fixes: firstFixes((b.checks || []).filter((c) => c.points < c.max).map((c) => String(c.id))),
   }));
 
+// README Score answers 404 for a repository that is private or not there: it looked, and there is nothing to judge.
 export const checkReadme = (repo, env, ip) =>
-  score('readme', 'README Score', env.README, `https://readme.flisk.si/api/score?repo=${encodeURIComponent(repo)}`, ip, (b) => ({
-    grade: b.grade ?? null,
-    fixes: firstFixes((b.groups || []).flatMap((g) => g.checks || []).filter((c) => c.pass === false).sort((a, z) => z.max - a.max).map((c) => String(c.title))),
-  }));
+  ask('readme', 'README Score', env.README, `https://readme.flisk.si/api/score?repo=${encodeURIComponent(repo)}`, ip, (b, res) => {
+    if (res.status === 404 && /not a public GitHub repository/.test(b.error)) return { none: true };
+    needOk(b, res);
+    if (typeof b.score !== 'number') throw new Error('no score');
+    return {
+      score: b.score,
+      grade: b.grade ?? null,
+      fixes: firstFixes((b.groups || []).flatMap((g) => g.checks || []).filter((c) => c.pass === false).sort((a, z) => z.max - a.max).map((c) => String(c.title))),
+    };
+  });
 
 /** Does mail from this domain arrive. An address under another domain, such as shop.example.com, often has no mail of its own: then no score. */
 export const checkMail = (site, env, ip) => {
