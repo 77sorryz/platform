@@ -5,7 +5,7 @@ Status: Accepted (2026-12-25, by the owner). Goes with Learn's ADRs 0023, 0024 a
 ## In short
 
 - **Language** is a part of the menu with one link: **Українська** in English, **English** in Ukrainian.
-- The first visit follows the browser. After that the person's own choice wins.
+- The first visit follows the browser. After that the person's own choice wins, made here or on any other flisk.si site.
 - The addresses stay the same. `?lang=uk` or `?lang=en` in a link opens the platform in that language.
 - The code stays in English. One file, `src/uk-words.ts`, has the Ukrainian for each text, and a test fails when a text has none.
 - An English reader does not download any of it.
@@ -22,7 +22,9 @@ The texts are in about 40 files: the screens, the pure functions behind them, th
 2. **`src/translate.ts` finds the words** and is pure. It knows a whole text, a text with a part that changes (`{}` for words, `{n}` for a number with the right Ukrainian ending), and a line made of several sentences. A text it does not know stays in English. It never guesses.
 3. **Astryx brings its own Ukrainian** for its close buttons, hints and menus. `src/Ukrainian.tsx` turns it on.
 4. **What people wrote is not translated:** names of projects, addresses, code, commands, anything typed. A product keeps its name, also one that is a normal word, such as Pages or Search. Those are marked with `data-translate="no"`.
-5. **The choice is kept in the browser** as `platform_lang` (PRIVACY.md). It is not in the account and not sent to anyone.
+5. **The choice is kept in the `flisk_lang` cookie** that all flisk.si sites share (changed 2026-12-27, flisk-sh/.github [ADR 0017](https://github.com/flisk-sh/.github/blob/main/docs/adr/0017-one-language-choice-for-every-flisk-si-site.md)). It is not in the account and we do not store it on a server (PRIVACY.md).
+   - The order: the link, the shared choice, a choice made here before 2026-12-27 (`platform_lang`), the browser's list, English. The browser counts by the first language the platform has: Polish, then Ukrainian, gives Ukrainian.
+   - Only a press on the menu item is a choice. `?lang=` in a link holds for that tab, until a language is picked on any site.
 6. **The tone is "ти"**, short, and says nothing that depends on whether the reader is a he or a she. Button names are the same words as in the Ukrainian course. A test checks the first; the course has to be read when a button changes its name.
 7. **`test/uk.test.ts` reads the source** with the TypeScript parser and collects each text that a person can see. A new text without Ukrainian fails the checks, with its file.
 

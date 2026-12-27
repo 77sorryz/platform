@@ -29,7 +29,8 @@ account.flisk.si can ask this site for a copy of your projects, or to delete the
 | `__Host-flisk_platform` | A cookie that keeps you signed in for 30 days |
 | `__Host-flisk_platform_state` | A cookie that protects the sign-in while it happens, for 10 minutes |
 | `platform_mode` | Light, dark or the same as your computer |
-| `platform_lang` | The language you chose, English or Ukrainian |
+| `flisk_lang` | A cookie with the language you chose, for every flisk.si site, for a year. We do not store it on our server |
+| `platform_lang` | The language of the link that opened this tab, or the one you chose here before the cookie above |
 | `platform_sidebar` | How wide the menu is, and if it is folded |
 
 Flisk Analytics counts visits to these pages. It sets no cookies. Your picture comes from github.com when you are signed in.

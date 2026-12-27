@@ -4,7 +4,7 @@ import { expect, test } from 'bun:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { analyticsTag, samples } from '../src/samples.ts';
-import { inLanguage, pickLanguage } from '../src/language.ts';
+import { choiceCookies, fromLink, inLanguage, pickLanguage, sharedChoice } from '../src/language.ts';
 import { translator } from '../src/translate.ts';
 import { LEAVE } from '../src/uk.ts';
 import { words } from '../src/uk-words.ts';
@@ -110,11 +110,31 @@ test('numbers get the right word, and spaces stay', () => {
   expect(translate('Open')).toBe('Відкрити');
 });
 
-test('the choice of the person wins, then the first language of the browser', () => {
+test('the choice of the person wins, then the first language of the browser that the platform has', () => {
   expect(pickLanguage('en', ['uk-UA'])).toBe('en');
   expect(pickLanguage('uk', ['en'])).toBe('uk');
   expect(pickLanguage(null, ['uk-UA', 'en'])).toBe('uk');
   expect(pickLanguage(null, ['en-GB', 'uk'])).toBe('en');
+  expect(pickLanguage(null, ['pl', 'uk', 'en'])).toBe('uk');
+  expect(pickLanguage(null, ['nl'])).toBe('en');
+  expect(pickLanguage('nl', ['uk'])).toBe('uk');
   expect(pickLanguage('klingon', [])).toBe('en');
   expect(inLanguage('uk', '/start', new URLSearchParams('with=next'))).toBe('/start?with=next&lang=uk');
+});
+
+test('one choice for every flisk.si site (flisk-sh/.github ADR 0017)', () => {
+  expect(sharedChoice('a=1; flisk_lang=nl; flisk_lang=uk')).toBe('uk');
+  expect(sharedChoice('my_flisk_lang=uk')).toBeUndefined();
+  expect(choiceCookies('uk', { hostname: 'platform.flisk.si', protocol: 'https:' })).toEqual([
+    'flisk_lang=; Path=/; Max-Age=0',
+    'flisk_lang=uk; Path=/; Max-Age=31536000; SameSite=Lax; Domain=.flisk.si; Secure',
+  ]);
+  for (const hostname of ['localhost', 'notflisk.si']) expect(choiceCookies('en', { hostname, protocol: 'http:' })).toEqual(['flisk_lang=en; Path=/; Max-Age=31536000; SameSite=Lax']);
+});
+
+test('the language of a link holds until a language is picked on any site', () => {
+  expect(fromLink('uk|en', 'en')).toBe('uk');
+  expect(fromLink('uk|', undefined)).toBe('uk');
+  expect(fromLink('uk|', 'en')).toBeUndefined();
+  expect(fromLink(null, undefined)).toBeUndefined();
 });
