@@ -102,6 +102,14 @@ export class Practice extends Account {
 export class PracticeDesk {
   constructor(state) {
     this.storage = state.storage;
+    this.rows('CREATE TABLE IF NOT EXISTS starts (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who))');
+    this.rows('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, person INTEGER, expires INTEGER NOT NULL)');
+    this.rows('CREATE TABLE IF NOT EXISTS tokens (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)');
+    // Every question below has an index. All Durable Objects of the account share 5 million rows read a day, and past that none of them
+    // answers. Without these, each call read every session of the last 30 days (flisk-sh/gel ADR 0019).
+    this.rows('CREATE INDEX IF NOT EXISTS sessions_expires ON sessions (expires)');
+    this.rows('CREATE INDEX IF NOT EXISTS sessions_person ON sessions (person)');
+    this.rows('CREATE INDEX IF NOT EXISTS tokens_exp ON tokens (exp)');
   }
 
   rows(query, ...args) {
@@ -110,9 +118,6 @@ export class PracticeDesk {
 
   async fetch(req) {
     const b = await req.json();
-    this.rows('CREATE TABLE IF NOT EXISTS starts (day TEXT NOT NULL, who TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, who))');
-    this.rows('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, person INTEGER, expires INTEGER NOT NULL)');
-    this.rows('CREATE TABLE IF NOT EXISTS tokens (jti TEXT PRIMARY KEY, exp INTEGER NOT NULL)');
     const today = new Date(b.now).toISOString().slice(0, 10);
     this.rows('DELETE FROM starts WHERE day < ?', today);
     this.rows('DELETE FROM sessions WHERE expires <= ?', b.now);
@@ -135,7 +140,7 @@ export class PracticeDesk {
     if (used >= limit) return json({ ok: false, error: b.person ? `You can start ${limit} practice sessions a day. Try again tomorrow, or use the one you have.` : 'Too many practice sessions today.' });
     this.rows('INSERT INTO starts (day, who, n) VALUES (?, ?, 1) ON CONFLICT(day, who) DO UPDATE SET n = n + 1', today, who);
     // Kept for as long as the longest a session can last, so deleting a person's data finds it.
-    this.rows('INSERT INTO sessions (id, person, expires) VALUES (?, ?, ?)', b.id, b.person ?? null, b.now + LIMITS.maxMs);
+    this.rows('INSERT INTO sessions (id, person, expires) VALUES (?, ?, ?)', b.id, b.person ?? null, b.now + (b.person ? LIMITS.maxMs : LIMITS.learnMs));
     return json({ ok: true });
   }
 }
