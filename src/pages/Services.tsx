@@ -1,5 +1,5 @@
 // Every Flisk product. The list comes from flisk-sh/flisk.si (bun run sync).
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Badge } from '@astryxdesign/core/Badge';
 import { Button } from '@astryxdesign/core/Button';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -12,17 +12,19 @@ import { Empty } from '../../kit/states.tsx';
 import catalog from '../data/catalog.json';
 import { say } from '../language.ts';
 
-export default function Services() {
-  const [q, setQ] = useState('');
-  const groups = useMemo(() => {
-    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return catalog.map((g) => ({ ...g, items: g.items.filter((i) => words.every((w) => `${i.name} ${i.text} ${say(i.text)}`.toLowerCase().includes(w))) })).filter((g) => g.items.length);
-  }, [q]);
+const matching = (q: string) => {
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return catalog.map((g) => ({ ...g, items: g.items.filter((i) => words.every((w) => `${i.name} ${i.text} ${say(i.text)}`.toLowerCase().includes(w))) })).filter((g) => g.items.length);
+};
+
+/** The page for one search. */
+export function Found({ q, onSearch }: { q: string; onSearch: (q: string) => void }) {
+  const groups = matching(q);
   return (
     <Page title="Other Flisk sites" about="Every Flisk product. Each one also works alone." width="wide"
-      bar={<TextInput label="Search services" isLabelHidden type="search" placeholder="Search services" startIcon="search" value={q} onChange={setQ} hasClear width="100%" />}>
+      bar={<TextInput label="Search services" isLabelHidden type="search" placeholder="Search services" startIcon="search" value={q} onChange={onSearch} hasClear width="100%" />}>
       <VStack gap={10}>
-        {groups.length === 0 && <Empty icon={MagnifyingGlassIcon} title="No service matches" message="Try one word, like deploy or README." action={<Button label="Show all" onClick={() => setQ('')} />} />}
+        {groups.length === 0 && <Empty icon={MagnifyingGlassIcon} title="No service matches" message="Try one word, like deploy or README." action={<Button label="Show all" onClick={() => onSearch('')} />} />}
         {groups.map((g) => (
           <VStack gap={5} key={g.id}>
             <VStack gap={0.5}><Heading level={2}>{g.title}</Heading><Text color="secondary">{g.text}</Text></VStack>
@@ -38,4 +40,9 @@ export default function Services() {
       </VStack>
     </Page>
   );
+}
+
+export default function Services() {
+  const [q, setQ] = useState('');
+  return <Found q={q} onSearch={setQ} />;
 }
