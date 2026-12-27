@@ -8,6 +8,7 @@ export const PAGES_FILE = '.github/workflows/flisk-pages.yml';
 export const DESIGN_FILE = 'docs/design/tokens.json';
 // Where the files of a page usually are. The first one found is offered.
 const INDEXES = ['index.html', 'index.md', 'site/index.html', 'docs/index.html', 'docs/index.md', 'public/index.html'];
+const PLAIN = ['index.html', 'docs/index.html', 'public/index.html'];
 // An index.html that loads source files, as a Vite app has (React, Vue). Pages would publish them as they are, a blank page. Ship builds it.
 // TypeScript and JSX never run in a browser. A .js file in src/ can, so there the build script has to be Vite's.
 const LOADS_TS = /<script[^>]{0,200}\ssrc=["']?[^"'\s>]{0,200}\.(tsx?|jsx|mts)\b/i;
@@ -64,10 +65,13 @@ export async function checkPlace(repo, { fetch: fetchFn = fetch } = {}) {
     }
     // A repository that already publishes a page there made its choice.
     const isBuilt = !server && !page && index === 'index.html' && needsBuild(indexes[0], script(pkg, 'build'));
+    // Ship puts such pages online itself, without a computer (flisk-sh/ship ADR 0047). A package.json can mean more than pages.
+    const isPlain = !server && pkg === null && PLAIN.includes(index);
     return {
       check: 'place', state: 'ok', branch, folder: index?.includes('/') ? index.split('/')[0] : '.',
       ...(isBuilt ? { fits: 'ship', why: 'It has to be built first', needsBuild: true } : server ? { fits: 'ship', why: server } : index && { fits: 'pages', why: `It has ${index} and no server` }),
       ...(server && !index && !page && { noPage: true }),
+      ...(isPlain && { plain: true }),
       ...(page && { page }),
     };
   } catch {

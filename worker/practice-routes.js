@@ -23,6 +23,8 @@ export const ROUTES = [
   ['GET', '/api/ship/deployments/:id', 'ship'],
   ['POST', '/api/ship/deploy', 'ship'],
   ['POST', '/api/ship/stop', 'ship'],
+  // Puts a real page online.
+  ['POST', '/api/ship/starter', 'refused'],
   // Real keys, real visitors, real computers and real agents. These services have no practice of their own.
   ['GET', '/api/keys', 'refused'],
   ['POST', '/api/keys', 'refused'],

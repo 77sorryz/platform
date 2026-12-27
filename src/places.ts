@@ -60,7 +60,8 @@ jobs:
           slug: ${slug}
 `;
 
-const newFile = (repo: string, branch: string, filename: string, value: string) => `https://github.com/${repo}/new/${branch}?${new URLSearchParams({ filename, value })}`;
+/** GitHub's form for a new file, filled in. The person commits it. */
+export const newFile = (repo: string, branch: string, filename: string, value: string) => `https://github.com/${repo}/new/${branch}?${new URLSearchParams({ filename, value })}`;
 /** GitHub's "new file" page with the workflow in it. The person reads it there and commits it. */
 export const newPageUrl = (repo: string, place?: Result, folder = place?.folder ?? '.', slug = slugOf(repo)) =>
   newFile(repo, place?.branch ?? 'main', '.github/workflows/flisk-pages.yml', pagesWorkflow(folder, slug));

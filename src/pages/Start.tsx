@@ -12,6 +12,7 @@ import { useSession, wordsOf } from '../../kit/session.tsx';
 import { checkUrl, type Target } from '../api.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
 import { useProjects } from '../projects.tsx';
+import { StarterPage } from '../StarterPage.tsx';
 import { OTHERS, STARTS, startOf } from '../starts.ts';
 import { TargetInput } from '../TargetInput.tsx';
 
@@ -35,6 +36,7 @@ export default function Start() {
     <Page title="Start a project" about="From an empty folder to an address you can send to a friend. You need Node.js and a free GitHub account." width="text">
       <VStack gap={8}>
         <PracticeBanner />
+        <StarterPage />
         <VStack gap={3}>
           <SegmentedControl label="What to start with" value={s.id} onChange={(id) => go(`/start?with=${id}`, { replace: true })} layout="fill">
             {STARTS.map((x) => <SegmentedControlItem key={x.id} value={x.id} label={x.name} />)}

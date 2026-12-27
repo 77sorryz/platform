@@ -71,14 +71,15 @@
   "status": "active",
   "owner": "@odykyi",
   "north_star": {
-    "metric": "share of visitors who save a project",
-    "baseline": "first full week after launch",
+    "metric": "apps that people outside Flisk put online or updated in a week",
+    "baseline": "one app a week, chosen on 2026-12-27 because nothing was measured before",
     "target": {
-      "ratio": 2,
+      "ratio": 3,
       "better": "higher"
     },
     "result": "docs/north-star/result.json",
     "evidence": "docs/north-star/README.md",
+    "measure": "node scripts/north-star.mjs",
     "max_age_days": 30
   },
   "crawl_trap": {

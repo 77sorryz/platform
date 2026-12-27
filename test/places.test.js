@@ -44,6 +44,8 @@ test('an app with a server fits Ship, files without one fit Pages, and else noth
   expect(none).toEqual({ check: 'place', state: 'ok', branch: 'trunk', folder: '.' });
 });
 test('a private repository is only told apart, and a silent GitHub is unknown', async () => {
+  // Nothing but pages: Ship needs no computer for them (flisk-sh/ship ADR 0047). It looks in these three folders only.
+  for (const [files, plain] of [[{ 'docs/index.html': '' }, true], [{ 'index.html': '', 'package.json': '{}' }, undefined], [{ 'site/index.html': '' }, undefined], [{ 'index.md': '' }, undefined], [{ 'index.html': '', Dockerfile: '' }, undefined]]) expect([files, (await place(files)).plain]).toEqual([files, plain]);
   expect(await place({ 'index.html': '' }, { refs: 401 })).toEqual({ check: 'place', state: 'ok', closed: true });
   expect((await place({}, { refs: 500 })).state).toBe('unknown');
   expect((await checkDesign('o/r', { fetch: async () => { throw new Error('dns'); } })).state).toBe('unknown');

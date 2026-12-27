@@ -59,6 +59,17 @@ describe('calls to Ship', () => {
     expect(ship.calls.map((c) => c.does)).toEqual(['GET /api/projects', 'POST /api/projects', `POST /api/projects/${'a'.repeat(16)}/deploy`]);
     expect(ship.calls[1].body).toEqual({ repo: 'ana/shop' });
   });
+  test('the starter page goes online from its own folder, stays out of Search, and is not deployed twice', async () => {
+    const [repo, id] = ['flisk-sh/platform', 'b'.repeat(16)];
+    const press = async (projects) => { const ship = fakeShip({ projects }); const { status, body } = await call('/api/ship/starter', { env: makeEnv(ship), body: {} }); expect(status).toBe(202); return { calls: ship.calls, body }; };
+    const fresh = await press([]);
+    expect(fresh.calls.slice(1).map((c) => [c.action, c.body])).toEqual([['project_create', { repo, search: false }], ['project_deploy', { folder: 'starters/page' }]]);
+    for (const status of ['live', 'running', 'queued']) expect((await press([app({ id, repo, status })])).calls.map((c) => c.action)).toEqual(['project_list']);
+    expect((await press([app({ id, repo, status: 'failed' })])).calls.map((c) => c.action)).toEqual(['project_list', 'project_deploy']);
+    const old = fakeShip();
+    expect((await call('/api/ship/starter', { env: makeEnv(old), body: {}, signedIn: NOW - DAY - 1000 })).body.needs).toBe('signin');
+    expect(old.calls).toEqual([]);
+  });
   test('the app of a repository, whatever the capitals, and the Fleet one first', async () => {
     const env = makeEnv(fakeShip({ projects: [app({ repo: 'ana/other' }), app({ id: 'e'.repeat(16), target: 'sevalla' }), app({ shortDomain: 'shop.flisk.sh' })] }));
     expect((await call('/api/ship?repo=ana/shop', { env })).body.app).toMatchObject({ id: 'b'.repeat(16), domain: 'shop.flisk.sh', address: 'shop-ana.app.flisk.si', status: 'live' });
@@ -129,6 +140,10 @@ describe('what never reaches Ship', () => {
 test('what Ship refuses is passed on in its own words, and a refused key is not "sign in again"', async () => {
   const answer = async (status, body) => call('/api/ship/deploy', { env: makeEnv(fakeShip({ projects: [app()], deploy: () => Response.json(body, { status }) })), body: { repo: 'ana/shop' } });
   expect(await answer(409, { error: 'connect a free provider first', needs: 'provider' })).toEqual({ status: 409, body: { error: 'connect a free provider first', needs: 'provider' } });
+  // A private repository: the page of GitHub where the person lets Ship read it, and no other address.
+  const install = 'https://github.com/apps/ship-reads/installations/new';
+  expect((await answer(400, { error: 'Ship cannot read a/b.', needs: 'repo', install })).body.needs).toBe(install);
+  for (const bad of ['https://evil.example/apps/x/installations/new', `${install}?x=1`, 7, undefined]) expect((await answer(400, { error: 'x', needs: 'repo', install: bad })).body.needs).toBe('repo');
   expect((await answer(401, { error: 'x' })).status).toBe(502);
   expect((await call('/api/ship?repo=a/b', { env: makeEnv({ fetch: async () => { throw new Error('down'); } }) })).status).toBe(502);
 });

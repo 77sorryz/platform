@@ -41,7 +41,7 @@ function Start() {
       notice={isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
       action={<TargetInput label="Your GitHub repository or website" description="See where it can run and what to fix. Free, no sign-in." placeholder="owner/repo or example.com" button="Check it" size="lg" onTarget={(t) => go(checkUrl(t))} />}>
       <Part title="Start something new">
-        <Covers>{STARTS.map((s) => <Cover key={s.id} title={s.name} label={`Start with ${s.name}`} href={`/start?with=${s.id}`} {...LOOKS[s.id as keyof typeof LOOKS]}><Text color="secondary">{s.about}</Text></Cover>)}</Covers>
+        <Covers columns={4}><Cover title="A first page" label="Put a first page online" href="/start" picture="put-my-page-online" color="yellow"><Text color="secondary">Online with one press. No code of your own and no provider account.</Text></Cover>{STARTS.map((s) => <Cover key={s.id} title={s.name} label={`Start with ${s.name}`} href={`/start?with=${s.id}`} {...LOOKS[s.id as keyof typeof LOOKS]}><Text color="secondary">{s.about}</Text></Cover>)}</Covers>
       </Part>
       <Part title="What you can add">
         <Covers columns={4}>{ADDS.map((x) => <Cover key={x.name} title={x.name} href={x.to} picture={x.picture} color={x.color}><Text color="secondary">{x.about}</Text></Cover>)}</Covers>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { wordsOf } from '../kit/session.tsx';
 import { shipApp, shipDeployment, type ShipApp } from './api.ts';
 import { isBusy, isUp } from './services.ts';
+import { count } from './steps.ts';
 
 const POLL_MS = 4000;
 // Coming back to this tab asks again: the person may have connected a provider in Ship, or saved secrets there and deployed with them.
@@ -43,6 +44,15 @@ export function useShip(repo: string): ShipState | undefined {
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [deployId, again]);
+
+  // A deploy that was watched here and ended online. One that was over when the page opened is not news.
+  const going = useRef<string>(undefined);
+  useEffect(() => {
+    if (deployId) { going.current = deployId; return; }
+    if (!going.current || state.repo !== repo || state.app?.deployId !== going.current) return;
+    going.current = undefined;
+    if (state.app.status === 'live') count('online');
+  }, [deployId, state, repo]);
 
   const isIdle = Boolean(repo) && state.repo === repo && !deployId;
   const every = isUp(state.app) ? BACK_UP_MS : BACK_MS;

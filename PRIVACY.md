@@ -12,7 +12,7 @@ You sign in at login.flisk.si with GitHub. We get your GitHub name and number. W
 
 We store your projects: a name, a website address, a repository name, its links, the date you added it, and when we last saw the Flisk Analytics tag in the website. They are stored under your GitHub number, and only you can read them.
 
-When you open a project, we ask Ship whether its repository is online, in your name. When you press Deploy or Stop, we tell Ship to do it. When you open the log of a deploy, Ship's log passes through our server to your browser. Ship keeps its own record of your apps. We keep no copy.
+When you open a project, we ask Ship whether its repository is online, in your name. When you press Deploy or Stop, or put our starter page online, we tell Ship to do it. When you open the log of a deploy, Ship's log passes through our server to your browser. Ship keeps its own record of your apps. We keep no copy.
 
 The Chat screen shows Flisk Chat in a window. It gets the name, the website and the repository of the project you opened, so its answers can be about them, and nothing else from us. What you write there goes to Flisk Chat, under its own sign-in.
 
@@ -37,8 +37,10 @@ account.flisk.si can ask this site for a copy of your projects, or to delete the
 | `platform_mode` | Light, dark or the same as your computer |
 | `flisk_lang` | A cookie with the language you chose, for every flisk.si site, for a year. We do not store it on our server |
 | `platform_lang` | The language of the link that opened this tab, or the one you chose here before the cookie above |
+| `platform_signed_out` | In this tab only: that you were signed out, so that a sign-in is counted once |
+| `platform_starter` | In this tab only: when you pressed the button of the starter page, so that it goes on after the sign-in. It is used once, within 15 minutes |
 | `platform_sidebar` | How wide the menu is, and if it is folded |
 
-Flisk Analytics counts visits to these pages. It sets no cookies. Your picture comes from github.com when you are signed in.
+Flisk Analytics counts visits to these pages. It sets no cookies. It also counts six steps by their name and the page they happened on: something was checked, a person signed in, saved a project, pressed Deploy, was asked for a provider, and an app went online. We send it no repository, website or GitHub name with them. Practice is not counted. Your picture comes from github.com when you are signed in.
 
 The typeface, Flisk Sans, loads from GitHub (raw.githubusercontent.com, with its stylesheet from flisk.si), so GitHub receives your IP address.

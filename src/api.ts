@@ -24,7 +24,7 @@ export interface Result {
   ms?: number; host?: string | null; rests?: boolean; analytics?: { found: boolean; domain?: string | null };
   score?: number; fixes?: string[]; found?: boolean; none?: boolean; domain?: string; stars?: number;
   /** check: place. `closed` is a repository that a visitor cannot read. */
-  closed?: boolean; fits?: PlaceId; why?: string; /** Pages cannot show it: its files are source. */ needsBuild?: boolean; /** An app with a server and no page file, so Pages has nothing to show. */ noPage?: boolean; folder?: string; branch?: string; page?: { url: string; online: boolean };
+  closed?: boolean; fits?: PlaceId; why?: string; /** Nothing but pages, so Ship needs no computer for it. */ plain?: boolean; /** Pages cannot show it: its files are source. */ needsBuild?: boolean; /** An app with a server and no page file, so Pages has nothing to show. */ noPage?: boolean; folder?: string; branch?: string; page?: { url: string; online: boolean };
   /** check: design */
   rules?: boolean; broken?: boolean; name?: string; themes?: { name: string; colors: { name: string; value: string }[] }[]; fonts?: string[];
 }
@@ -48,6 +48,8 @@ export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/shi
 export const shipDeployment = (id: string) => call<Deployment>(`/api/ship/deployments/${id}`);
 // `isPractice` is what the page shows. The Worker refuses when practice was left in another tab, so a page that says "nothing starts" starts nothing.
 export const shipDeploy = (repo: string, isPractice = false) => call('/api/ship/deploy', { method: 'POST', body: { repo, isPractice } });
+/** Our starter page, online under the person's name (docs/adr/0024). */
+export const shipStarter = () => call('/api/ship/starter', { method: 'POST', body: {} });
 export const shipStop = (repo: string, isPractice = false) => call('/api/ship/stop', { method: 'POST', body: { repo, isPractice } });
 
 /** A repository in Ship, with the account used here, so Ship can ask when it is signed in as another one (flisk-sh/connectors ADR 0133). */

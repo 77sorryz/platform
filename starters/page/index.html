@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- gel:no-site-chrome this page becomes a person's own site, so it has no Flisk bar and footer -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My page</title>
+<meta name="description" content="A page I put online with Flisk.">
+<style>
+  :root { color-scheme: light dark; --page: light-dark(#fbfaf7, #131316); --ink: light-dark(#1b1b1f, #ecedee); --soft: light-dark(#5d5d66, #a3a3ad); --action: light-dark(#4338ca, #a5b4fc); }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--page); color: var(--ink); font: 1.125rem/1.6 system-ui, sans-serif; }
+  main { max-width: 34rem; padding: 2rem 1.5rem; }
+  h1 { margin: 0 0 1rem; font-size: clamp(2.25rem, 9vw, 4rem); line-height: 1.05; letter-spacing: -0.03em; }
+  p { margin: 0 0 1rem; }
+  .soft { color: var(--soft); }
+  button { font: inherit; padding: 0.6rem 1.2rem; border: 0; border-radius: 0.6rem; background: var(--action); color: var(--page); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hello, this page is online</h1>
+  <p>Change this text to say who you are or what you make.</p>
+  <p><button type="button" id="wave">Say hello</button></p>
+  <p class="soft" id="said" role="status">Nobody has pressed the button yet.</p>
+</main>
+<script>
+  let times = 0;
+  document.getElementById('wave').addEventListener('click', () => {
+    times += 1;
+    document.getElementById('said').textContent = times === 1 ? 'Hello to you too.' : `Hello, ${times} times.`;
+  });
+</script>
+</body>
+</html>

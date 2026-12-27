@@ -1,5 +1,5 @@
 // The live check of any site or repository, without signing in.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
 import { VStack } from '@astryxdesign/core/Stack';
@@ -12,6 +12,7 @@ import { parseRepo, parseSite } from '../../worker/hosts.js';
 import { checkUrl } from '../api.ts';
 import { Connections, summary, UpMark } from '../Connections.tsx';
 import { useProjects } from '../projects.tsx';
+import { count } from '../steps.ts';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
 
@@ -23,6 +24,10 @@ export default function Check() {
   const repo = parseRepo(query.get('repo')) ?? '';
   const check = useCheck({ site, repo });
   const [problem, setProblem] = useState('');
+  // Once for each thing that was checked, and only when an answer came.
+  const counted = useRef('');
+  const answered = !check.busy && !check.error && Object.keys(check.results).length > 0 ? `${site}|${repo}` : '';
+  useEffect(() => { if (answered && counted.current !== answered) { counted.current = answered; count('checked'); } }, [answered]);
   if (!site && !repo) return <Page title="Site check"><Empty icon={MagnifyingGlassIcon} title="Nothing to check" message="Type a website or a repository on the first page." action={<Button variant="primary" label="Go to the first page" href="/" />} /></Page>;
   const save = async () => { setProblem(''); try { await add({ site, repo }); } catch (e) { setProblem(wordsOf(e)); } };
   const known = { site, repo, results: check.results, busy: check.busy, login: who?.login };
