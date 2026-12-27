@@ -11,8 +11,9 @@ import { RadioList, RadioListItem } from '@astryxdesign/core/RadioList';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
-import { CallError, signInUrl, wordsOf } from '../kit/session.tsx';
+import { CallError, wordsOf } from '../kit/session.tsx';
 import { shipDeploy, shipHome, shipPage, shipStop, type PlaceId, type Result, type ShipApp } from './api.ts';
+import { signInAgainUrl } from './signInAgain.ts';
 import { isBuilt, isBusy, isSameDeploy, isUp, SHIP_STEPS } from './services.ts';
 import { folderProblem, newPageUrl, pageAddress, PLACES, slugOf, slugProblem, takeDownUrl } from './places.ts';
 
@@ -66,7 +67,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
   return (
     <VStack gap={4}>
       {problem && <Banner status="error" title={problem.message} endContent={
-        problem.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInUrl()} /> : undefined} />}
+        problem.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInAgainUrl(login)} /> : undefined} />}
       {isPractice && <Banner status="warning" title="You are practising. Nothing is deployed." description="Ship only shows you the steps of a deploy. Nothing starts, nothing is public, nothing costs money, and the address it gives is not real." />}
       {up && app && isPractice && <Text>It would be at {app.domain}. That address is not real.</Text>}
       {up && app && !isPractice && <Text>It is at <Link href={`https://${app.domain}`} isExternalLink>{app.domain}</Link>.{app.sleeping ? ' It is asleep, and wakes when someone opens it.' : ''}</Text>}
