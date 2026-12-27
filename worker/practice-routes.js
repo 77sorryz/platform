@@ -22,6 +22,7 @@ export const ROUTES = [
   ['GET', '/api/ship/deployments', 'ship'],
   ['GET', '/api/ship/deployments/:id', 'ship'],
   ['POST', '/api/ship/deploy', 'ship'],
+  ['GET', '/api/ship/apps', 'refused'],
   ['POST', '/api/ship/stop', 'ship'],
   // Puts a real page online.
   ['POST', '/api/ship/starter', 'refused'],

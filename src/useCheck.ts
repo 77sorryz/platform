@@ -5,6 +5,8 @@ import { runCheck, type Results, type Target } from './api.ts';
 // A result is good for 5 minutes, the time the server keeps it too, so moving between pages asks nothing again.
 const KEEP_MS = 5 * 60_000;
 const kept = new Map<string, { at: number; results: Results }>();
+// The menu keeps a check of its own (Watch.tsx): a finished one is told, so a "Check again" on a screen reaches it.
+const told = new Set<(key: string, results: Results) => void>();
 interface State { key: string | null; results: Results; busy: boolean; error: string }
 
 /** The live check of a site and repository. `results` fills in as each check ends. */
@@ -21,10 +23,16 @@ export function useCheck({ site, repo }: Target) {
     let results: Results = {};
     setState({ key, results, busy: true, error: '' });
     runCheck({ site, repo }, (r) => { results = { ...results, [r.check]: r }; setState({ key, results, busy: true, error: '' }); }, stop.signal)
-      .then(() => { kept.set(key, { at: Date.now(), results }); setState({ key, results, busy: false, error: '' }); })
+      .then(() => { kept.set(key, { at: Date.now(), results }); setState({ key, results, busy: false, error: '' }); for (const tell of told) tell(key, results); })
       .catch((e: unknown) => { if (!stop.signal.aborted) setState({ key, results, busy: false, error: wordsOf(e) }); });
     return () => stop.abort();
   }, [key, site, repo, round]);
+
+  useEffect(() => {
+    const hear = (of: string, results: Results) => { if (of === key) setState({ key, results, busy: false, error: '' }); };
+    told.add(hear);
+    return () => { told.delete(hear); };
+  }, [key]);
 
   const again = useCallback(() => { kept.delete(key); setRound((n) => n + 1); }, [key]);
   // The first render for a new address must not show the results of the one before.

@@ -43,6 +43,13 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
   };
   return {
     find,
+    /** Every app of this person, only as much as a status dot needs. */
+    async apps() {
+      const { projects = [] } = await list();
+      // Ship can have two for one repository: the one on a Fleet computer is preferred, as in `find`.
+      const fleetFirst = [...projects].sort((a, b) => Number(b.target === 'fleet') - Number(a.target === 'fleet'));
+      return fleetFirst.filter((p, i) => fleetFirst.findIndex((x) => x.repo.toLowerCase() === p.repo.toLowerCase()) === i).map((p) => ({ repo: p.repo, status: p.status, sleeping: p.sleeping }));
+    },
     deployment,
     /** The last deploys of the app of a repository, newest first. */
     async earlier(repo) {

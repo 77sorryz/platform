@@ -1,7 +1,7 @@
 // Flisk Platform: its name, its menu and its screens. The frame around them is the kit (docs/adr/0008).
 import { lazy } from 'react';
-import { CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, CpuChipIcon, HomeIcon, QuestionMarkCircleIcon, RocketLaunchIcon, DocumentTextIcon, ShieldCheckIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
-import { CodeBracketSquareIcon as CodeSolid, HomeIcon as HomeSolid, RocketLaunchIcon as RocketSolid, Squares2X2Icon as SquaresSolid } from '@heroicons/react/24/solid';
+import { CodeBracketIcon, CodeBracketSquareIcon, CommandLineIcon, CpuChipIcon, QuestionMarkCircleIcon, DocumentTextIcon, ShieldCheckIcon } from '@heroicons/react/24/outline';
+import { CodeBracketSquareIcon as CodeSolid } from '@heroicons/react/24/solid';
 import { definePortal } from './kit/config.ts';
 import { ProjectsProvider, useLive } from './src/projects.tsx';
 
@@ -16,12 +16,10 @@ export default definePortal({
   create: { label: 'Add a project', to: '/new', needsSignIn: true },
   menu: [
     { title: 'Platform', isTitleHidden: true, items: [
-      { label: 'Home', to: '/', icon: HomeIcon, selectedIcon: HomeSolid, picture: 'websites' },
-      { label: 'Start a project', to: '/start', icon: RocketLaunchIcon, selectedIcon: RocketSolid, picture: 'build-me-an-app' },
       { label: 'MCP', to: '/agents', icon: CpuChipIcon, picture: 'connectors' },
-      { label: 'Tools for developers', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, picture: 'code', items: [
-        { label: 'SDK and API', to: '/connect' }, { label: 'Compare clouds', to: '/compare' }, { label: 'Practice', to: '/practice' }] },
-      { label: 'Other Flisk sites', to: '/services', icon: Squares2X2Icon, selectedIcon: SquaresSolid, picture: 'flisk-tools' },
+      { label: 'Developer tools', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, picture: 'code', items: [
+        { label: 'Start a project', to: '/start' }, { label: 'SDK and API', to: '/connect' }, { label: 'Compare clouds', to: '/compare' }, { label: 'Practice', to: '/practice' },
+        { label: 'Other Flisk sites', to: '/services' }] },
     ] },
   ],
   screens: [
