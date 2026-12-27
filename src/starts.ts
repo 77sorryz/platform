@@ -24,7 +24,7 @@ export const STARTS: Start[] = [
     create: 'npx create-next-app@latest my-app --yes\ncd my-app\nnpm run dev', address: 'http://localhost:3000',
     push: PUSH,
     example: 'flisk-sh/flisk-template-next-app',
-    after: 'Its server sleeps 30 minutes after a deploy. The next visit wakes it, which takes a few minutes.',
+    after: 'Its server sleeps 30 minutes after a deploy. The next visit wakes it, which takes a few minutes. Data that the app keeps itself is lost when it sleeps.',
   },
   {
     id: 'api', name: 'React + API', about: 'A website and its server, started together. Made with Flisk CLI. It needs Bun, and no Docker.',

@@ -139,16 +139,19 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   try {
     if (reading && what.startsWith('/deployments/')) return json(await client.deployment(what.slice('/deployments/'.length), url.searchParams.has('log')));
     const isList = reading && what === '/deployments';
-    if (!isList && !(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop'))) return fail(405, 'Method not allowed.');
+    if (!isList && !(reading && what === '') && !(req.method === 'POST' && (what === '/deploy' || what === '/stop' || what === '/starter'))) return fail(405, 'Method not allowed.');
     const body = reading ? null : await req.json().catch(() => null) as { repo?: string; isPractice?: boolean } | null;
     // The page still says that nothing is real, and practice was left in another tab or ended. Then nothing real may start or stop.
     if (body?.isPractice && !practiceId) return fail(409, 'Practice has ended, so nothing was done. Reload this page to see your own projects.');
+    const isFresh = Boolean(practiceId) || now - user.since <= FRESH_MS;
+    const signInAgain = () => fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');
+    if (what === '/starter') return isFresh ? json(await client.starter(), 202) : signInAgain();
     const repo = parseRepo(reading ? url.searchParams.get('repo') : body?.repo);
     if (!repo) return fail(400, 'Write the repository as owner/name.');
     if (isList) return json({ deployments: await client.earlier(repo) });
     if (reading) return json({ app: await client.find(repo) });
     // Nothing in practice is real, so it asks for no fresh sign-in.
-    if (!practiceId && now - user.since > FRESH_MS) return fail(401, 'Sign in again first. For your safety, this needs a sign-in from the last 24 hours.', 'signin');
+    if (!isFresh) return signInAgain();
     return what === '/deploy' ? json(await client.deploy(repo), 202) : json(await client.stop(repo));
   } catch (e) {
     if (e instanceof ServiceError) return fail(e.status, e.message, e.needs);
@@ -216,7 +219,7 @@ async function practice(call: ApiCall<Env>, id: string | null) {
 
 const worker = createWorker<Env>({
   slug: 'platform',
-  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop', ...(PATHS as string[])],
+  routes: ['/api/check', '/api/projects', '/api/ship', '/api/ship/deploy', '/api/ship/stop', '/api/ship/starter', ...(PATHS as string[])],
   // Anyone may check a site (docs/adr/0003-live-checks.md).
   open: (call) => (call.url.pathname === '/api/check' && (call.req.method === 'GET' || call.req.method === 'HEAD') ? check(call) : null),
   async api(call): Promise<Response | null> {

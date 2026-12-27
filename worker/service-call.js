@@ -4,6 +4,7 @@
 import { newestKey, signServiceJwt } from './service-jwt.js';
 
 export class ServiceError extends Error {
+  /** `needs`: the way on, such as 'provider', or an address where the person has to go first. */
   constructor(status, message, needs) {
     super(message);
     this.status = status;
@@ -45,6 +46,8 @@ export function serviceCaller(service, env, who, now = Date.now(), practice = nu
     // Newer services say { error: { code, message, hint } } (docs/adr/0022), older ones { error: 'words' }.
     const why = typeof data.error === 'string' ? data.error : [data.error?.message, data.error?.hint].filter(Boolean).join(' ');
     if (res.status === 401 || res.status >= 500) throw new ServiceError(502, res.status === 401 ? service.refused : why || `${service.name} did not answer. Try again.`);
-    throw new ServiceError(res.status, why || `${service.name} answered ${res.status}.`, data.needs);
+    // Ship cannot read the repository yet, and this page of GitHub is where the person lets it (flisk-sh/ship ADR 0045).
+    const install = /^https:\/\/github\.com\/apps\/[a-z0-9-]+\/installations\/new$/.exec(data.install ?? '')?.[0];
+    throw new ServiceError(res.status, why || `${service.name} answered ${res.status}.`, install ?? data.needs);
   };
 }

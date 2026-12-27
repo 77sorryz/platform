@@ -8,6 +8,7 @@ import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, listProjects, practiceState, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
+import { count, countSignIn, setPractice as tellSteps } from './steps.ts';
 import { choose, inLanguage, keepNames, otherLanguage, say } from './language.ts';
 
 interface Shared {
@@ -35,13 +36,16 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const load = useCallback(async () => {
     try { const all = await listProjects(); keepNames(all.map((p) => p.name)); setProjects(all); setError(''); } catch (e) { setProjects((old) => old ?? []); setError(wordsOf(e)); }
   }, []);
+  useEffect(() => { if (who !== undefined) countSignIn(Boolean(who), sessionStorage); }, [who]);
+  // The steps are counted only for what is real.
+  useEffect(() => { tellSteps(practice?.active); }, [practice]);
   // Practice first: it decides whose projects `load` reads.
   useEffect(() => { if (who) void practiceState().then(setPractice, () => setPractice({ active: false })).then(load); }, [who, load]);
   const practise = useCallback(async (what: 'start' | 'reset' | 'leave') => {
     setPractice(await { start: startPractice, reset: resetPractice, leave: leavePractice }[what]());
     await load();
   }, [load]);
-  const add = useCallback(async (t: Target) => { const p = await addProject(t); await load(); go(`/p/${p.id}`); }, [load]);
+  const add = useCallback(async (t: Target) => { const p = await addProject(t); count('saved'); await load(); go(`/p/${p.id}`); }, [load]);
   const askDelete = useCallback(() => { setProblem(''); setIsSure(true); }, []);
   const value = useMemo(() => ({ projects, error, load, add, askDelete, practice, practise }), [projects, error, load, add, askDelete, practice, practise]);
   return (

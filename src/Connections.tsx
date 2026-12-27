@@ -88,9 +88,9 @@ export function Others({ hide, onOpen, ...known }: Known & { hide: string[]; onO
   );
 }
 
-/** Ship and Pages read the repository as a visitor does. */
+/** Private, or a wrong name: a visitor cannot tell. Ship reads the private ones that a person picks for it (flisk-sh/ship ADR 0045). */
 export const HiddenRepo = ({ repo }: { repo: string }) => (
-  <Banner status="warning" title={`GitHub does not show ${repo} to visitors`} description="Ship and Pages use public repositories. Check the name, or make the repository public." />
+  <Banner status="warning" title={`GitHub does not show ${repo} to visitors`} description="If it is private, press Deploy: Ship asks you to let it read this one on GitHub. Pages needs a public repository. If it is not private, check the name." />
 );
 
 /** Is the site up: a dot and a word next to the title. Nothing without a website or before the first answer. */

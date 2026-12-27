@@ -6,8 +6,9 @@
 
 Steps for each: https://platform.flisk.si/start
 
+- Nothing yet: the button "Put it online" on that page puts a small page of ours online under the person's name. It is free and needs no provider account.
 - React: `npm create vite@latest my-app -- --template react-ts --no-interactive`. Ship builds it and keeps the finished files.
-- Next.js: `npx create-next-app@latest my-app --yes`. Ship runs its server.
+- Next.js: `npx create-next-app@latest my-app --yes`. Ship runs its server. Data that the app keeps itself is lost when it sleeps.
 - React and an API: `npx @flisk-sh/flisk create my-app --yes`. Ship puts both parts on one address. This is new and not yet tried on a live computer. Data that the app keeps itself is lost when it sleeps.
 - Finished examples to copy: Next.js https://github.com/flisk-sh/flisk-template-next-app, React and an API https://github.com/flisk-sh/flisk-template-bati, Vue https://github.com/flisk-sh/flisk-template-vue, Angular https://github.com/flisk-sh/flisk-template-analog, AdonisJS https://github.com/flisk-sh/flisk-template-adonisjs
 

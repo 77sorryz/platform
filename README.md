@@ -13,6 +13,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | Part | What you get |
 | --- | --- |
 | **Start** | Commands for React, Next.js, and React with an API, from an empty folder to a public address ([ADR 0014](docs/adr/0014-the-platform-starts-from-the-developers-app.md)) |
+| **Starter page** | One press puts a page of ours online under your name, with no provider account. Then three steps make it yours ([ADR 0024](docs/adr/0024-count-the-steps-and-start-with-one-press.md)) |
 | **Setup** | Four steps from a repository to a live website with visits. A step is done when Ship, GitHub or the page says so, never because you pressed "done" ([ADR 0015](docs/adr/0015-a-project-sets-itself-up-step-by-step.md)) |
 | **Connections** | One line for each service: connected, to do, ready, or not open yet |
 | **Deploy** | An app that is built first or has a server goes to Ship, and files that are ready go to Pages. The platform says which fits ([ADR 0012](docs/adr/0012-a-project-is-deployed-where-it-fits.md)) |
@@ -62,6 +63,8 @@ bun run check  # lint, types, tests and build
 | `portal.config.tsx` | The menu, the screens and the links |
 | `src/` | The screens, made of [Astryx](https://astryx.atmeta.com) only. The lint refuses HTML |
 | `src/starts.ts` | The ways to start a project. Run a command before you write it here |
+| `starters/page/` | The starter page. Ship puts this folder online, so it has nothing but pages in it |
+| `src/steps.ts` | The six steps that Flisk Analytics counts. Never add a name, a repository or a website to one |
 | `src/app-screens.ts` | The screens of a chosen app. To add one, add a line here |
 | `kit/things.ts`, `kit/ThingScreen.tsx` | The menu about one chosen app, its addresses and the page to choose one. The same in every Flisk portal |
 | `src/services.ts` | The list of services. To add one, add an entry here |

@@ -1,4 +1,5 @@
 // The platform's calls to ship.flisk.si for the signed-in person (docs/adr/0006, flisk-sh/connectors ADR 0132).
+import { STARTER } from './starter.js';
 import { canCall, ServiceError, serviceCaller } from './service-call.js';
 
 const ID = /^[0-9a-f]{16}$/;
@@ -49,6 +50,14 @@ export function shipClient(env, who, now = Date.now(), practice = null) {
       if (!app) return [];
       const { deployments = [] } = await call('deployment_list', { id: app.id });
       return deployments.map(({ id, status, startedAt, pushed, woken, commit, reason }) => ({ id, status, startedAt, isPush: Boolean(pushed), isVisit: Boolean(woken), commit: commit ?? null, reason: reason ?? null }));
+    },
+    /** Puts our starter page online under the person's name. Once it is there, or on its way, it is left alone.
+     *  It stays out of Flisk Search: every copy says the same. */
+    async starter() {
+      const app = await find(STARTER.repo);
+      if (app && ['queued', 'running', 'live'].includes(app.status)) return { deployId: app.deployId };
+      const id = app?.id ?? (await call('project_create', { body: { repo: STARTER.repo, search: false } })).id;
+      return { deployId: (await call('project_deploy', { id, body: { folder: STARTER.folder } })).id };
     },
     async deploy(repo) {
       const id = (await find(repo))?.id ?? (await call('project_create', { body: { repo } })).id;

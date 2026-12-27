@@ -39,7 +39,7 @@ const none = (result: Result | undefined, text: string): Wire | null => (result?
 
 export const isBusy = (status?: string | null) => status === 'queued' || status === 'running';
 /** Ship keeps its finished files and serves them itself, so it never sleeps. Ship says so once it is online; before that, the files of the repository do. */
-export const isBuilt = (app?: ShipApp | null, place?: Result) => (isUp(app) ? app?.isStatic : undefined) ?? Boolean(place?.needsBuild);
+export const isBuilt = (app?: ShipApp | null, place?: Result) => (isUp(app) ? app?.isStatic : undefined) ?? Boolean(place?.needsBuild || place?.plain);
 /** Online, or asleep and awake again on a visit. While a push is deployed the version before it still answers: Ship then keeps the address. */
 export const isUp = (app?: ShipApp | null) => Boolean(app && (app.status === 'live' || app.sleeping || (isBusy(app.status) && app.domain)));
 /** Is it still the same deploy? A repository that Ship did not know, and one that it knows and never deployed, both have none. */
