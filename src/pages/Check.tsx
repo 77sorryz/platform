@@ -27,7 +27,7 @@ export default function Check() {
   // Once for each thing that was checked, and only when an answer came.
   const counted = useRef('');
   const answered = !check.busy && !check.error && Object.keys(check.results).length > 0 ? `${site}|${repo}` : '';
-  useEffect(() => { if (answered && counted.current !== answered) { counted.current = answered; count('checked', true); } }, [answered]);
+  useEffect(() => { if (answered && counted.current !== answered) { counted.current = answered; count('checked'); } }, [answered]);
   if (!site && !repo) return <Page title="Site check"><Empty icon={MagnifyingGlassIcon} title="Nothing to check" message="Type a website or a repository on the first page." action={<Button variant="primary" label="Go to the first page" href="/" />} /></Page>;
   const save = async () => { setProblem(''); try { await add({ site, repo }); } catch (e) { setProblem(wordsOf(e)); } };
   const known = { site, repo, results: check.results, busy: check.busy, login: who?.login };

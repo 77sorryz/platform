@@ -5,31 +5,38 @@ import { count, countSignIn, setPractice, STEPS } from '../src/steps.ts';
 
 let sent: string[] = [];
 const before = globalThis.window;
-beforeEach(() => { sent = []; setPractice(undefined); globalThis.window = { flisk: (e: string) => sent.push(e) } as never; });
+beforeEach(() => { sent = []; setPractice(true); setPractice(undefined); globalThis.window = { flisk: (e: string) => sent.push(e) } as never; });
 afterAll(() => { globalThis.window = before; });
 function store() {
   const all = new Map<string, string>();
   return { getItem: (k: string) => all.get(k) ?? null, setItem: (k: string, v: string) => { all.set(k, v); }, removeItem: (k: string) => { all.delete(k); } };
 }
 
-test('nothing is counted in practice, or before it is known that this is not practice', () => {
+test('a step waits until it is known if this is practice, and nothing in practice is counted', () => {
+  count('checked');
+  expect(sent).toEqual([]);
+  setPractice(false);
+  expect(sent).toEqual(['checked']);
+  setPractice(undefined);
   count('deploy-pressed');
   setPractice(true);
   count('online');
-  expect(sent).toEqual([]);
   setPractice(false);
-  count('online');
-  expect(sent).toEqual(['online']);
+  expect(sent).toEqual(['checked']);
 });
 
-test('a signed-out person can check, and without Analytics nothing breaks', () => {
-  count('checked', true);
-  expect(sent).toEqual(['checked']);
-  globalThis.window = {} as never;
-  expect(() => count('checked', true)).not.toThrow();
+test('a step from before the script of Analytics is there is counted when it is', () => {
+  setPractice(false);
+  const flisk = globalThis.window.flisk;
+  delete globalThis.window.flisk;
+  count('signed-in');
+  globalThis.window.flisk = flisk;
+  count('checked');
+  expect(sent).toEqual(['signed-in', 'checked']);
 });
 
 test('a sign-in is counted once, and only in a tab that was signed out', () => {
+  setPractice(false);
   const tab = store();
   countSignIn(true, tab);
   expect(sent).toEqual([]);

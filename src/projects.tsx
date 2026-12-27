@@ -38,7 +38,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => { if (who !== undefined) countSignIn(Boolean(who), sessionStorage); }, [who]);
   // The steps are counted only for what is real.
-  useEffect(() => { tellSteps(practice?.active); }, [practice]);
+  useEffect(() => { tellSteps(who === null ? false : practice?.active); }, [who, practice]);
   // Practice first: it decides whose projects `load` reads.
   useEffect(() => { if (who) void practiceState().then(setPractice, () => setPractice({ active: false })).then(load); }, [who, load]);
   const practise = useCallback(async (what: 'start' | 'reset' | 'leave') => {

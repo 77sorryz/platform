@@ -67,7 +67,7 @@ function ShipPart({ repo, login, app, onDone, close, isPractice, place }: ShipPr
   const isFiles = isBuilt(app, place);
   if (problem?.needs === 'provider' && isSameDeploy(refusedAt, app?.deployId)) return <NeedsProvider repo={repo} login={login} why={problem.message} isFiles={isFiles} onDeploy={run(deploy)} />;
   const install = problem?.needs?.startsWith('https://github.com/apps/') ? problem.needs : undefined;
-  const isPlain = Boolean(place?.plain) && !isPractice;
+  const isPlain = isFiles && Boolean(place?.plain) && !isPractice;
   const sleeps = app?.stopAfterMinutes ?? 30;
   return (
     <VStack gap={4}>
