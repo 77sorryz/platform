@@ -5,12 +5,13 @@ import { Button } from '@astryxdesign/core/Button';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { VStack } from '@astryxdesign/core/Stack';
 import { Page } from '../kit/Page.tsx';
-import { call, CallError, signInUrl, wordsOf } from '../kit/session.tsx';
+import { call, CallError, useSession, wordsOf } from '../kit/session.tsx';
 import { LoadingRows } from '../kit/states.tsx';
 import type { Project } from './api.ts';
 import { trailOf } from './AppScreen.tsx';
 import { PracticeBanner } from './PracticeBanner.tsx';
 import { useProjects } from './projects.tsx';
+import { signInAgainUrl } from './signInAgain.ts';
 
 export interface Service { name: string; url: string; picture: string }
 export interface Asked<T> { data: T | null; error: string; load: () => Promise<void> }
@@ -49,8 +50,9 @@ export function useSure<T>(act: (what: T) => Promise<void>) {
 
 /** Why a press did not work. An old sign-in gets the way to a new one. */
 export function Problem({ of }: { of: unknown }) {
+  const { who } = useSession();
   if (!of) return null;
-  return <Banner status="error" title={wordsOf(of)} endContent={of instanceof CallError && of.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInUrl()} /> : undefined} />;
+  return <Banner status="error" title={wordsOf(of)} endContent={of instanceof CallError && of.needs === 'signin' ? <Button size="sm" label="Sign in" href={signInAgainUrl(who?.login)} /> : undefined} />;
 }
 
 export function ServiceScreen<T>({ p, title, about, service, asked, actions, children }: { p: Project; title: string; about: string; service: Service; asked: Asked<T>; actions?: ReactNode; children: (data: T) => ReactNode }) {
