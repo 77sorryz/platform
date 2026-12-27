@@ -100,7 +100,7 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'connectors', host: 'connectors.flisk.si', name: 'Connections', product: 'Connectors', icon: '/marks/connectors.svg', group: 'Run',
-    read: () => plain('ready', 'Kept in your Flisk Account', open('Manage', 'https://account.flisk.si/')),
+    read: () => plain('ready', 'Kept in your Flisk Account', open('Manage', '/agents?tab=agents')),
   },
   {
     id: 'analytics', host: 'analytics.flisk.si', name: 'Analytics', product: 'Flisk Analytics', icon: '/icons/flisk-analytics.svg', group: 'Watch',

@@ -2,7 +2,9 @@
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
 import { Link } from '@astryxdesign/core/Link';
+import { List, ListItem } from '@astryxdesign/core/List';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
@@ -75,7 +77,14 @@ function Overview() {
       )} />;
     return <Covers>{projects.map((p) => <ProjectCard key={p.id} p={p} />)}</Covers>;
   };
-  return <Page title="Your projects" about="Each one is a website, a repository, or both." width="wide"><VStack gap={5}><PracticeBanner />{body()}</VStack></Page>;
+  return (
+    <Page title="Your projects" about="Each one is a website, a repository, or both." width="wide">
+      <VStack gap={8}>
+        <PracticeBanner />{body()}
+        <List edge="flush"><ListItem href="/agents" label={<Text weight="semibold">Tools for your agents</Text>} description={<Text type="supporting" color="secondary">MCP servers to keep, and what your agents did</Text>} endContent={<Icon icon="chevronRight" size="sm" />} /></List>
+      </VStack>
+    </Page>
+  );
 }
 
 export default function Home() {

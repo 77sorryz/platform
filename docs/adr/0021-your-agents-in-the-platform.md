@@ -1,6 +1,7 @@
 # 0021. Your agents in the platform
 
-Status: Accepted (2026-12-27). The owner approved the read-only access on 27 December.
+Status: Accepted (2026-12-27). The owner approved the read-only access on 27 December. The layout of the screen and its line in the menu
+are changed by [0023](0023-mcp-inside-the-platform.md).
 
 ## Context
 

@@ -32,7 +32,7 @@ type OnOpen = (dialog: DialogId) => void;
 function Act({ action, s, onOpen }: { action: Action; s: Connected; onOpen?: OnOpen }) {
   const { opens } = action;
   const props = { size: 'sm', label: action.label, 'aria-label': `${action.label}: ${s.product}` } as const;
-  return opens ? <Button {...props} onClick={() => onOpen?.(opens)} /> : <Button {...props} href={action.href} target="_blank" rel="noopener" />;
+  return opens ? <Button {...props} onClick={() => onOpen?.(opens)} /> : <Button {...props} href={action.href} {...(action.href?.startsWith('/') ? {} : { target: '_blank', rel: 'noopener' })} />;
 }
 
 /** `fixes`: the live check, to give each advice its own line in place of one sentence with the first two. */
