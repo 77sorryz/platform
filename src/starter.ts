@@ -1,7 +1,9 @@
 // "Put a starter page online": the press, which lasts through the sign-in, and the way from our page to the person's own (docs/adr/0024).
-import page from '../starters/page/index.html?raw';
+import file from '../starters/page/index.html?raw';
 import { newFile } from './places.ts';
 
+// The note for our own checks stays here: the person's copy does not need it.
+const page = file.replace(/<!-- gel:.*-->\n/, '');
 const PRESSED = 'platform_starter';
 const LASTS_MS = 15 * 60_000;
 type Store = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;

@@ -65,6 +65,7 @@ test("GitHub's forms for a page of your own are filled in, and short enough for 
   expect(url.pathname).toBe('/ada/my-page/new/main');
   expect(url.searchParams.get('filename')).toBe('index.html');
   expect(url.searchParams.get('value')).toStartWith('<!doctype html>');
+  expect(url.searchParams.get('value')).not.toContain('gel:');
   expect(url.href.length).toBeLessThan(6000);
   expect(new URL(newRepoUrl).searchParams.get('name')).toBe('my-page');
 });
