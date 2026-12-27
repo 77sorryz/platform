@@ -13,7 +13,7 @@ command = "bun run build"
 [assets]
 directory = "dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*", "/auth/*", "/healthz", "/person-data", "/fs1/check", "/service/projects", "/service/practice"]
+run_worker_first = ["/api/*", "/auth/*", "/healthz", "/person-data", "/fs1/check", "/service/projects", "/service/practice", "/openapi.json"]
 
 [vars]
 PUBLIC_ORIGIN = "https://platform.flisk.si"
@@ -101,6 +101,11 @@ service = "fleet"
 [[services]]
 binding = "CONNECTORS"
 service = "flisk-connectors"
+
+# The screen "Search" (docs/adr/0022): a person's keys and sites in Flisk Search.
+[[services]]
+binding = "SEARCH"
+service = "flisk-search"
 
 [[ratelimits]]
 name = "CHECK_LIMIT"

@@ -12,7 +12,7 @@ import { readEdit, readNew } from './project-input.js';
 import { personRoutes } from './person.js';
 import { checkPlace } from './repo-files.js';
 import { ServiceError } from './service-call.js';
-import { agents, computers, keys, visitors } from './service-screens.js';
+import { agents, computers, keys, search, sites, visitors } from './service-screens.js';
 import { canCallShip, shipClient } from './ship.js';
 
 export { Deletions } from './person.js';
@@ -152,10 +152,10 @@ async function ship({ req, env, user, url, now }: ApiCall<Env>, practiceId: stri
   }
 }
 
-// The screens "AI and keys", "Visitors", "Computers" and "MCP" (docs/adr/0017 and 0021): each reads its service in the person's name, and changes
+// The screens "AI and keys", "Visitors", "Computers", "MCP" and "Search" (docs/adr/0017, 0021 and 0022): each reads its service in the person's name, and changes
 // something only when they press a button. The service keeps the data; nothing is stored or logged here, above all not a new key.
-const SCREENS = { keys, visitors, computers, agents };
-const SCREEN = /^\/api\/(keys|visitors|computers|agents)(?:\/([\w.:%~-]{1,300}))?$/;
+const SCREENS = { keys, visitors, computers, agents, search, sites };
+const SCREEN = /^\/api\/(keys|visitors|computers|agents|search|sites)(?:\/([\w.:%~-]{1,300}))?$/;
 async function screen({ req, env, user, url, now }: ApiCall<Env>, name: keyof typeof SCREENS, id: string) {
   const acts = SCREENS[name](env, user, now);
   const act = req.method === 'GET' && !id ? 'read' : req.method === 'POST' && !id ? 'create' : req.method === 'DELETE' && id ? 'remove' : '';
@@ -244,6 +244,8 @@ const SERVICE_PATHS = new Set(['/person-data', '/fs1/check', '/service/projects'
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
+    // Platform has no API of its own. Without this the page would come back with 200, and a tool would take it for a description (ADR 0022).
+    if (pathname === '/openapi.json') return fail(404, 'Not found.');
     if (!SERVICE_PATHS.has(pathname)) return worker.fetch(req, env, ctx);
     // The kit catches a failure on every other path. Here the caller is a Flisk service: it gets an answer it can show, never a crash
     // (docs/adr/0020-a-service-call-gets-an-answer-when-storage-fails.md).

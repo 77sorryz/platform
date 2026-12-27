@@ -1,6 +1,6 @@
 # 0022. Every product on the platform has an API
 
-Status: Accepted (2026-12-27, by the owner, on a card: "Yes, all of it"). Not built yet. Builds on [0001](0001-one-console-for-developers.md), [0007](0007-the-missing-services.md) and [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
+Status: Accepted (2026-12-27, by the owner, on a card: "Yes, all of it"). `/apis`, its test and `flisk.search` in the SDK are built; the rest is not yet. Builds on [0001](0001-one-console-for-developers.md), [0007](0007-the-missing-services.md) and [0017](0017-one-menu-the-screens-move-in-the-services-stay.md).
 
 ## In short
 
@@ -84,6 +84,7 @@ Each step is its own pull request and useful alone.
 - **P0:** the `api` entry, its test, and the page `/apis` with what exists today.
 - **P1:** `/openapi.json` for Inference and Host. Games and Platform answer 404 there instead of a web page.
 - **P1:** **Keys** for more than Inference. Each service that lets Platform make keys needs a line in connectors ADR 0132, as Search does in [0171](https://github.com/flisk-sh/connectors/blob/main/docs/adr/0171-search-joins-the-signed-calls.md).
+  Built for Search: `/search` has the keys of its API and the person's sites.
 - **P2:** the products that only have a list, and Ship's reading API.
 
 ## Consequences
