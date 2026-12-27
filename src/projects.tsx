@@ -5,7 +5,7 @@ import { FolderIcon, LanguageIcon, Squares2X2Icon, TrashIcon } from '@heroicons/
 import type { Live } from '../kit/config.ts';
 import { go, useRoute } from '../kit/router.ts';
 import { useSession, wordsOf } from '../kit/session.tsx';
-import { addProject, deleteMyData, leavePractice, listProjects, practiceState, shipApps, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
+import { addProject, deleteMyData, leavePractice, CHANGED, listProjects, practiceState, shipApps, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
 import { useSaid, withSaid } from './said.ts';
@@ -72,10 +72,14 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   const [dots, setDots] = useState<Shared['dots']>({});
   // Extra: without an answer the list has no dots. In practice nothing here is real.
   const isReal = Boolean(who) && practice?.active === false;
+  const [asked, setAsked] = useState(0);
+  useEffect(() => { const again = () => setAsked((n) => n + 1); addEventListener(CHANGED, again); return () => removeEventListener(CHANGED, again); }, []);
   useEffect(() => {
-    if (!isReal) { setDots({}); return; }
-    shipApps().then((all) => setDots(Object.fromEntries((all ?? []).map((a) => [a.repo.toLowerCase(), dotOf(a)]))), () => {});
-  }, [isReal]);
+    if (!isReal) { setDots({}); return undefined; }
+    let isStale = false;
+    shipApps().then((all) => { if (!isStale) setDots(Object.fromEntries((all ?? []).map((a) => [a.repo.toLowerCase(), dotOf(a)]))); }, () => {});
+    return () => { isStale = true; };
+  }, [isReal, path, asked]);
   const open = apps.read(path);
   useEffect(() => { if (open?.id && projects?.some((p) => p.id === open.id)) try { localStorage.setItem(LAST, open.id); } catch { /* storage is turned off */ } }, [open?.id, projects]);
   // The Overview of an app asks for itself (Glance.tsx).
@@ -117,9 +121,11 @@ export function useLive(): Live {
     // On a screen about no app, the menu stays about the last one. The address still decides which row is lit.
     const id = shownId(projects, path);
     const open = apps.read(path);
-    const about = open || id === undefined ? path : apps.path(id);
+    // A screen that asks which app (/keys) keeps asking: there the address says which screen a choice opens.
+    const isAsking = apps.screens.some((s) => s.part && path === `/${s.part}`);
+    const about = open || isAsking || id === undefined ? path : apps.path(id);
     const live = apps.live(projects?.map((p) => ({ ...p, about: p.site || p.repo, status: dots[p.repo.toLowerCase()] })) ?? null, about, { label: 'Your project', placeholder: 'Choose a project' });
-    const known = projects?.some((p) => p.id === open?.id) || !open ? id : undefined;
+    const known = !isAsking && (!open || projects?.some((p) => p.id === open.id)) ? id : undefined;
     return ({
     ...withSaid(live, known, known === undefined ? undefined : said[known]),
     settings: [{ label: otherLanguage.label, icon: LanguageIcon, onClick: () => go(to) }],

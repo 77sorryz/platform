@@ -44,14 +44,17 @@ export const startPractice = () => call<PracticeState>('/api/practice', { method
 export const resetPractice = () => call<PracticeState>('/api/practice/reset', { method: 'POST' });
 export const leavePractice = () => call<PracticeState>('/api/practice', { method: 'DELETE' });
 export const deleteMyData = () => call('/api/me', { method: 'DELETE' });
+/** Told after an action that changes what a service answers, so the menu asks again (Watch.tsx). */
+export const CHANGED = 'platform:changed';
+const changing = <T,>(done: Promise<T>) => done.finally(() => globalThis.dispatchEvent?.(new Event(CHANGED)));
 export const shipApps = () => call<{ apps: { repo: string; status: string | null; sleeping: boolean }[] }>('/api/ship/apps').then((b) => b.apps);
 export const shipApp = (repo: string) => call<{ app: ShipApp | null }>(`/api/ship?${new URLSearchParams({ repo })}`);
 export const shipDeployment = (id: string) => call<Deployment>(`/api/ship/deployments/${id}`);
 // `isPractice` is what the page shows. The Worker refuses when practice was left in another tab, so a page that says "nothing starts" starts nothing.
-export const shipDeploy = (repo: string, isPractice = false) => call('/api/ship/deploy', { method: 'POST', body: { repo, isPractice } });
+export const shipDeploy = (repo: string, isPractice = false) => changing(call('/api/ship/deploy', { method: 'POST', body: { repo, isPractice } }));
 /** Our starter page, online under the person's name (docs/adr/0024). */
-export const shipStarter = () => call('/api/ship/starter', { method: 'POST', body: {} });
-export const shipStop = (repo: string, isPractice = false) => call('/api/ship/stop', { method: 'POST', body: { repo, isPractice } });
+export const shipStarter = () => changing(call('/api/ship/starter', { method: 'POST', body: {} }));
+export const shipStop = (repo: string, isPractice = false) => changing(call('/api/ship/stop', { method: 'POST', body: { repo, isPractice } }));
 
 /** A repository in Ship, with the account used here, so Ship can ask when it is signed in as another one (flisk-sh/connectors ADR 0133). */
 export const shipPage = (repo: string, login?: string) => `https://ship.flisk.si/?repo=${encodeURIComponent(repo)}${login ? `#account=${login}` : ''}`;
@@ -89,8 +92,8 @@ export async function runCheck(target: Target, onResult: (r: Result) => void, si
 // The screens of other services (docs/adr/0017). Keys and computers belong to the person, not to one project.
 export interface AiKey { id: string; name: string; prefix: string; last4: string; created: string; lastUsed: string | null }
 export interface KeysAnswer { keys: AiKey[]; /** null: the numbers could not be read. */ usage: { requests: number; daily: { date: string; requests: number }[] } | null; /** The free requests of today, shared by everybody. */ today?: { used: number; limit: number } | null }
-export const createKey = (name: string) => call<{ id: string; name: string; /** Shown once, and kept nowhere. */ key: string }>('/api/keys', { method: 'POST', body: { name } });
-export const removeKey = (id: string) => call<{ removed: true }>(`/api/keys/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const createKey = (name: string) => changing(call<{ id: string; name: string; /** Shown once, and kept nowhere. */ key: string }>('/api/keys', { method: 'POST', body: { name } }));
+export const removeKey = (id: string) => changing(call<{ removed: true }>(`/api/keys/${encodeURIComponent(id)}`, { method: 'DELETE' }));
 
 export interface SearchSite { id: string; address: string; isProven: boolean; /** It comes from Flisk Ship. */ isApp: boolean; pages: { in: number; waiting: number; out: number } | null }
 export interface SearchAnswer { keys: { id: string; name: string; last4: string; created: string; lastUsed: string | null }[]; max: number; today: { calls: number; limit: number }; /** null: they could not be read. */ sites: SearchSite[] | null }
@@ -108,4 +111,4 @@ export interface ComputersAnswer { computers: Computer[]; hasProvider: boolean |
 /** An agent that signed in to Flisk Connectors. A call without a connector asked Connectors itself, for example what the agent may use. */
 export interface Agent { name: string; connectors: string[]; created: string; lastUsed: string | null; callsToday: number; recent: { at: string; connector: string | null; action: string; failed: boolean }[] }
 export interface AgentsAnswer { agents: Agent[]; waiting: { connector: string; summary: string; expires: string }[] }
-export const stopComputer = (id: string) => call<{ stopped: true }>(`/api/computers/${encodeURIComponent(id)}`, { method: 'DELETE' });
+export const stopComputer = (id: string) => changing(call<{ stopped: true }>(`/api/computers/${encodeURIComponent(id)}`, { method: 'DELETE' }));

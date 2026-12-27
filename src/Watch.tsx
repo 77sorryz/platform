@@ -1,8 +1,8 @@
 // The answers for the menu when the Overview is not on screen (it asks for itself, Glance.tsx). The same questions, for the one app
 // the menu is about. Draws nothing.
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRoute } from '../kit/router.ts';
-import type { ComputersAnswer, KeysAnswer, Project, VisitorsAnswer } from './api.ts';
+import { CHANGED, type ComputersAnswer, type KeysAnswer, type Project, type VisitorsAnswer } from './api.ts';
 import { readGlance } from './Glance.tsx';
 import { keep } from './said.ts';
 import { useAsked } from './ServiceScreen.tsx';
@@ -18,12 +18,13 @@ export function Watch({ p, login }: { p: Project; login?: string }) {
   const { results, busy } = useCheck(p);
   const ship = useShip(p.repo);
   const shipAgain = ship?.again;
+  const ask = useCallback(() => { setTurn((n) => n + 1); void shipAgain?.(); }, [shipAgain]);
   useEffect(() => {
     if (last.current === path) return;
     last.current = path;
-    setTurn((n) => n + 1);
-    void shipAgain?.();
-  }, [path, shipAgain]);
+    ask();
+  }, [path, ask]);
+  useEffect(() => { addEventListener(CHANGED, ask); return () => removeEventListener(CHANGED, ask); }, [ask]);
   const visitors = useAsked<VisitorsAnswer>(visitorsPath(p.site), turn);
   const keys = useAsked<KeysAnswer>('/api/keys', turn);
   const computers = useAsked<ComputersAnswer>('/api/computers', turn);

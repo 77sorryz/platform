@@ -34,7 +34,7 @@ export interface Facts {
 
 /** How much of today's free requests is left, and the person's own requests of the last two weeks. */
 function leftOf(k: KeysAnswer | null): Pick<Line, 'menu' | 'trend'> {
-  if (!k?.today) return {};
+  if (!k?.today || !k.keys.length) return {};
   const left = Math.max(0, Math.round(((k.today.limit - k.today.used) / k.today.limit) * 100));
   return { menu: `${left}% left`, trend: k.usage?.daily.slice(-14).map((d) => d.requests) };
 }
