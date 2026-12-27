@@ -237,9 +237,18 @@ const worker = createWorker<Env>({
 // Calls from account.flisk.si come first: they carry a service token and no session.
 export const handle = async (req: Request, env: Env, ctx?: Ctx, deps: Deps = {}): Promise<Response> =>
   (await personRoutes(req, env, deps.now ?? Date.now())) ?? (await practiceCalls(req, env, deps.now ?? Date.now())) ?? (await projectCalls(req, env, deps.now ?? Date.now())) ?? worker.handle(req, env, ctx, deps);
+const SERVICE_PATHS = new Set(['/person-data', '/fs1/check', '/service/projects', '/service/practice']);
 export default {
   async fetch(req: Request, env: Env, ctx: Ctx): Promise<Response> {
     const { pathname } = new URL(req.url);
-    return pathname === '/person-data' || pathname === '/fs1/check' || pathname === '/service/projects' || pathname === '/service/practice' ? handle(req, env, ctx) : worker.fetch(req, env, ctx);
+    if (!SERVICE_PATHS.has(pathname)) return worker.fetch(req, env, ctx);
+    // The kit catches a failure on every other path. Here the caller is a Flisk service: it gets an answer it can show, never a crash
+    // (docs/adr/0020-a-service-call-gets-an-answer-when-storage-fails.md).
+    try {
+      return await handle(req, env, ctx);
+    } catch (e) {
+      console.error(`${pathname} failed:`, e instanceof Error ? e.stack : e);
+      return fail(503, 'Flisk Platform cannot reach its storage right now. Try again later.');
+    }
   },
 };
