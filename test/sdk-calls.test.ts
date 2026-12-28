@@ -107,3 +107,7 @@ test('an answer comes back as the service sent it, also with fields that the typ
   expect(await flisk.lists.roadmap() as unknown).toEqual(sent);
   expect(await flisk.ranker.products() as unknown).toEqual(sent);
 });
+
+test('the address of a preview picture is not a call of the SDK', () => {
+  expect(LEFT_OUT['link-preview']).toHaveProperty('previewPicture');
+});

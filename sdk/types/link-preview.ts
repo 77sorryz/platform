@@ -65,6 +65,8 @@ export interface components {
              */
             status: "ok" | "warn" | "broken" | "unknown";
             problems: string[];
+            /** @description true when the app is expected to show the page's picture. */
+            picture: boolean;
         };
         Error: {
             /** @description What went wrong, one sentence for a person. */
@@ -135,6 +137,85 @@ export interface operations {
             };
             /** @description The address is missing, is not a web address or is not public. */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many new checks: from your address in this hour, or from everybody together today. */
+            429: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Something broke on our side. */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Too many checks at this moment. */
+            503: {
+                headers: {
+                    /** @description Seconds to wait. */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    previewPicture: {
+        parameters: {
+            query: {
+                /**
+                 * @description A public page, with or without https://.
+                 * @example example.com/blog/post
+                 */
+                url: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The picture. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/png": string;
+                    "image/jpeg": string;
+                    "image/gif": string;
+                    "image/webp": string;
+                    "image/avif": string;
+                };
+            };
+            /** @description The address is missing, is not a web address or is not public. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description The page names no picture, or it cannot be shown. */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
