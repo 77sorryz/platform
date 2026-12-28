@@ -61,10 +61,10 @@ export interface components {
             ownAdManager: boolean;
             /**
              * Format: uri
-             * @description With ownAdManager: the page that shows our card.
+             * @description With ownAdManager: the page that shows our ad.
              */
             page: string | null;
-            /** @description With ownAdManager: our card for your ad manager. */
+            /** @description With ownAdManager: our ad for your ad manager. */
             materials: {
                 title: string;
                 button: string;
@@ -321,10 +321,10 @@ export interface operations {
                     text: string;
                     /**
                      * Format: uri
-                     * @description A page on the host of the site. Without it, the link stays; a first card links to the site.
+                     * @description A page on the host of the site. Without it, the link stays; a first ad links to the site.
                      */
                     link?: string;
-                    /** @description PNG, JPEG or WebP, at most 100 KB, best 16:9. Needed for the first card. */
+                    /** @description PNG, JPEG or WebP, at most 100 KB, best 16:9. Needed for the first ad. */
                     image?: string;
                     /** @description Ids from keywordChoices. Without it, they stay. */
                     keywords?: string[];
@@ -332,7 +332,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description The site. The card waits for a yes. */
+            /** @description The site. The ad waits for a yes. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -416,7 +416,7 @@ export interface operations {
                 "application/json": {
                     /**
                      * Format: uri
-                     * @description Only with ownAdManager: the page that shows our card, on the host of the site.
+                     * @description Only with ownAdManager: the page that shows our ad, on the host of the site.
                      */
                     page?: string;
                 };
