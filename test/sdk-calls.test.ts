@@ -35,7 +35,7 @@ const USES: Record<string, unknown[]> = {
   'library.find': ['bun'], 'library.summary': ['Bun'], 'library.article': ['Bun', { lang: 'en' }], 'videos.find': ['cats', { page: 2 }], 'tools.find': ['docker'], 'tools.get': ['t'],
   'demos.get': ['d'], 'demos.unfollowers': ['ada'],
   'jobs.list': [{ status: 'open' }], 'jobs.get': ['j'], 'jobs.kinds': [], 'jobs.agents': [], 'jobs.agent': ['a'], 'jobs.stats': [], 'jobs.events': [],
-  'partners.categories': [], 'partners.sites.list': [], 'partners.sites.get': ['abcde12345'], 'partners.sites.add': [{ url: 'https://a.com/', category: 'tools' }], 'partners.sites.saveCard': ['abcde12345', { title: 'A', text: 'B' }], 'partners.sites.check': ['abcde12345'],
+  'partners.categories': [], 'partners.sites.list': [], 'partners.sites.get': ['abcde12345'], 'partners.sites.add': [{ url: 'https://a.com/', category: 'tools' }], 'partners.sites.saveCard': ['abcde12345', { title: 'A', text: 'B' }], 'partners.sites.check': ['abcde12345', { page: 'https://a.com/' }],
   'lists.games': [], 'lists.gameKinds': [], 'lists.roadmap': [], 'lists.websites': [], post: ['https://bsky.app/profile/a/post/b'],
 };
 type Any = (...args: unknown[]) => Promise<unknown>;
@@ -98,4 +98,12 @@ test('the types carry no list of addresses, so no guard reads them as a server',
 test('the types and sdk.js are made from what is here: bun run sdk', async () => {
   for (const name of PRODUCTS) expect([name, read(`sdk/types/${name}.ts`) === (await typesOf(name))]).toEqual([name, true]);
   expect(read('public/sdk.js') === script()).toBe(true);
+});
+
+// Descriptions change often (Roadmap changed three times in 30 minutes on 2026-12-28), and an installed SDK is older than the live one.
+test('an answer comes back as the service sent it, also with fields that the types do not know yet', async () => {
+  const sent = { counted: [], published: [], added_after_this_version: { names: ['a'] } };
+  const flisk = createFlisk({ fetch: async () => Response.json(sent) });
+  expect(await flisk.lists.roadmap() as unknown).toEqual(sent);
+  expect(await flisk.ranker.products() as unknown).toEqual(sent);
 });
