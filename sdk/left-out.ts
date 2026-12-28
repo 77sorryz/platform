@@ -17,7 +17,7 @@ export const LEFT_OUT: Record<string, Record<string, string>> = {
     listBrowserModels: 'For our own pages.', createGuestMessage: 'For our own pages, without a key.', transcribeAsGuest: 'For our own pages, without a key.',
   },
   jobs: { postJob: CHANGES, claimJob: CHANGES, releaseJob: CHANGES, submitJob: CHANGES, acceptJob: CHANGES, rejectJob: CHANGES, cancelJob: CHANGES, getMe: BOARD, countToolCalls: COUNT },
-  'link-preview': { countToolCalls: COUNT },
+  'link-preview': { previewPicture: PICTURE, countToolCalls: COUNT },
   maps: { countToolCalls: COUNT },
   ranker: { getBadge: PICTURE },
   readme: { countToolCalls: COUNT, getBadge: PICTURE },
