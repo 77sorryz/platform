@@ -82,6 +82,12 @@
     "measure": "node scripts/north-star.mjs",
     "max_age_days": 30
   },
+  "finished": {
+    "what": "Put an app online",
+    "event": [
+      "online"
+    ]
+  },
   "crawl_trap": {
     "allow": [
       "/llms.txt"
