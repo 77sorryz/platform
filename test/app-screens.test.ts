@@ -96,3 +96,9 @@ test('the header of all Flisk sites is on the page, and the policy lets it run',
   expect(await Bun.file('index.html').text()).toContain('<script src="https://flisk.si/assets/bar.js" defer></script>');
   expect(await Bun.file('public/_headers').text()).toMatch(/script-src [^;]*https:\/\/flisk\.si[ ;]/);
 });
+
+test('a website that Ship does not run says in the list what its check found, and nothing when that is unclear', async () => {
+  const { siteDot } = await import('../src/useCheck.ts');
+  const word = (site: object) => siteDot({ site: { check: 'site', message: '', ...site } } as Parameters<typeof siteDot>[0])?.label;
+  expect([word({ state: 'ok' }), word({ state: 'bad' }), word({ state: 'bad', rests: true }), word({ state: 'unknown' }), siteDot({})]).toEqual(['Online', 'Down', 'Asleep', undefined, undefined]);
+});

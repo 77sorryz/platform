@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
 import { wordsOf } from '../kit/session.tsx';
 import { runCheck, type Results, type Target } from './api.ts';
 
@@ -7,11 +7,28 @@ const KEEP_MS = 5 * 60_000;
 const kept = new Map<string, { at: number; results: Results }>();
 // The menu keeps a check of its own (Watch.tsx): a finished one is told, so a "Check again" on a screen reaches it.
 const told = new Set<(key: string, results: Results) => void>();
+
+/** Does the website answer, for a project that Ship does not run: the dot of the list to choose from. An unclear answer has none. */
+export function siteDot({ site }: Results) {
+  if (site?.state === 'ok') return { variant: 'success' as const, label: 'Online' };
+  if (site?.rests) return { variant: 'neutral' as const, label: 'Asleep' };
+  return site?.state === 'bad' ? { variant: 'error' as const, label: 'Down' } : undefined;
+}
+const keyOf = ({ site, repo }: Target) => `${site}|${repo}`;
+let dots: Readonly<Record<string, ReturnType<typeof siteDot>>> = {};
+told.add((key, results) => { dots = { ...dots, [key]: siteDot(results) }; });
+const hearDots = (changed: () => void) => { told.add(changed); return () => { told.delete(changed); }; };
+/** What the finished checks said of each website. It asks nothing itself: these are the answers a screen already has. */
+export function useSiteDots() {
+  const all = useSyncExternalStore(hearDots, () => dots, () => dots);
+  return useCallback((of: Target) => all[keyOf(of)], [all]);
+}
+
 interface State { key: string | null; results: Results; busy: boolean; error: string }
 
 /** The live check of a site and repository. `results` fills in as each check ends. */
 export function useCheck({ site, repo }: Target) {
-  const key = `${site}|${repo}`;
+  const key = keyOf({ site, repo });
   const [round, setRound] = useState(0);
   const [state, setState] = useState<State>({ key: null, results: {}, busy: false, error: '' });
 

@@ -9,6 +9,7 @@ import { addProject, deleteMyData, leavePractice, CHANGED, listProjects, practic
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
 import { useSaid, withSaid } from './said.ts';
+import { useSiteDots } from './useCheck.ts';
 import { Watch } from './Watch.tsx';
 import { count, countSignIn, setPractice as tellSteps } from './steps.ts';
 import { choose, inLanguage, keepNames, otherLanguage, say } from './language.ts';
@@ -108,7 +109,8 @@ const findServices = () => catalog.flatMap((g) => g.items.map((i) => ({ id: `${g
 
 /** What the kit shows next to the fixed menu: the projects, the other language, everything search can find, and "Delete my data". */
 export function useLive(): Live {
-  const { projects, askDelete, dots } = useProjects();
+  const { projects, askDelete, dots, practice } = useProjects();
+  const siteDot = useSiteDots();
   const { path, query } = useRoute();
   const said = useSaid();
   const to = inLanguage(otherLanguage.lang, path, query);
@@ -124,7 +126,7 @@ export function useLive(): Live {
     // A screen that asks which app (/keys) keeps asking: there the address says which screen a choice opens.
     const isAsking = apps.screens.some((s) => s.part && path === `/${s.part}`);
     const about = open || isAsking || id === undefined ? path : apps.path(id);
-    const live = apps.live(projects?.map((p) => ({ ...p, about: p.site || p.repo, status: dots[p.repo.toLowerCase()] })) ?? null, about, { label: 'Your project', placeholder: 'Choose a project' });
+    const live = apps.live(projects?.map((p) => ({ ...p, about: p.site || p.repo, status: dots[p.repo.toLowerCase()] ?? (practice?.active === false && p.site ? siteDot(p) : undefined) })) ?? null, about, { label: 'Your project', placeholder: 'Choose a project' });
     const known = !isAsking && (!open || projects?.some((p) => p.id === open.id)) ? id : undefined;
     return ({
     ...withSaid(live, known, known === undefined ? undefined : said[known]),
@@ -132,5 +134,5 @@ export function useLive(): Live {
     settings: [{ label: otherLanguage.label, icon: LanguageIcon, onClick: () => go(to) }],
     find: [...(projects ?? []).map((p) => ({ id: p.id, label: p.name, group: 'Projects', to: `/p/${p.id}`, icon: FolderIcon, words: [p.site, p.repo] })), ...services],
     account: [{ label: 'Delete my data…', icon: TrashIcon, variant: 'destructive', onClick: askDelete }],
-    }); }, [projects, path, askDelete, to, services, said, dots]);
+    }); }, [projects, path, askDelete, to, services, said, dots, siteDot, practice]);
 }
