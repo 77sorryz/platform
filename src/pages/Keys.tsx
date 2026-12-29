@@ -64,7 +64,7 @@ function One({ one: p }: { one: Project }) {
             </List>
           )}
           {usage && keys.length > 0 && <VStack gap={0.5}><Text hasTabularNumbers>{`Requests today: ${usage.daily.find((d) => d.date === today())?.requests ?? 0}`}</Text><Text color="secondary" hasTabularNumbers>{`Requests in the last 30 days: ${usage.daily.reduce((sum, d) => sum + d.requests, 0)}`}</Text></VStack>}
-          <Text color="secondary">How to call the model is in <Link href="/connect">SDK and API</Link>. Models, limits and usage of each key are in <Link href={SERVICE.url} isExternalLink>Flisk Inference</Link>.</Text>
+          <Text color="secondary">How to call the model is in <Link href="/developers">SDK and API</Link>. Models, limits and usage of each key are in <Link href={SERVICE.url} isExternalLink>Flisk Inference</Link>.</Text>
           <AlertDialog {...dialog} title="Revoke this key?" cancelLabel="Keep it" actionLabel="Revoke"
             description={`Apps that use ${going?.name ?? ''} stop getting answers at once. It cannot be undone.`} />
         </>

@@ -27,9 +27,9 @@ import { useCheck } from '../useCheck.ts';
 // Only what a new project can use today.
 const ADDS = [
   { name: 'A public address', about: 'Ship builds your repository and puts it online.', picture: 'ship', color: 'blue', to: '/start' },
-  { name: 'Analytics', about: 'Visits without cookies. Free for 3 websites.', picture: 'flisk-analytics', color: 'yellow', to: '/connect' },
-  { name: 'AI', about: 'A free model with an OpenAI-style API. Everyone shares its daily limit.', picture: 'flisk-inference', color: 'pink', to: '/connect' },
-  { name: 'Checks', about: 'See if links, email, README and AI answers show your project well.', picture: 'checks', color: 'green', to: '/connect' },
+  { name: 'Analytics', about: 'Visits without cookies. Free for 3 websites.', picture: 'flisk-analytics', color: 'yellow', to: '/developers' },
+  { name: 'AI', about: 'A free model with an OpenAI-style API. Everyone shares its daily limit.', picture: 'flisk-inference', color: 'pink', to: '/developers' },
+  { name: 'Checks', about: 'See if links, email, README and AI answers show your project well.', picture: 'checks', color: 'green', to: '/developers' },
 ] as const;
 const LOOKS = { react: { picture: 'websites', color: 'cyan' }, next: { picture: 'stack', color: 'purple' }, api: { picture: 'flisk-cli', color: 'orange' } } as const;
 

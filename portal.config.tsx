@@ -18,7 +18,7 @@ export default definePortal({
     { title: 'Platform', isTitleHidden: true, items: [
       { label: 'MCP', to: '/agents', icon: CpuChipIcon, picture: 'connectors' },
       { label: 'Developer tools', icon: CodeBracketSquareIcon, selectedIcon: CodeSolid, picture: 'code', items: [
-        { label: 'Start a project', to: '/start' }, { label: 'SDK and API', to: '/connect' }, { label: 'Compare clouds', to: '/compare' }, { label: 'Practice', to: '/practice' },
+        { label: 'Start a project', to: '/start' }, { label: 'SDK and API', to: '/developers' }, { label: 'Compare clouds', to: '/compare' }, { label: 'Practice', to: '/practice' },
         { label: 'Other Flisk sites', to: '/services' }] },
     ] },
   ],
@@ -43,7 +43,7 @@ export default definePortal({
     { path: '/agents', title: 'MCP', page: lazy(() => import('./src/pages/Mcp.tsx')), words: ['agents', 'connectors', 'cabinet', 'claude', 'cursor', 'tools', 'агенти', 'кабінет', 'інструменти'], needsSignIn: true },
     { path: '/search', title: 'Search', page: lazy(() => import('./src/pages/Search.tsx')), words: ['index', 'sites', 'sitemap', 'api', 'keys', 'exa', 'пошук', 'сайти', 'індексація'], needsSignIn: true },
     { path: '/services', title: 'Other Flisk sites', page: lazy(() => import('./src/pages/Services.tsx')), words: ['products', 'catalog', 'сервіси', 'продукти'] },
-    { path: '/connect', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
+    { path: '/developers', title: 'SDK and API', page: lazy(() => import('./src/pages/Connect.tsx')), words: ['code', 'keys', 'developer', 'код', 'ключі'] },
     { path: '/apis', title: 'APIs', page: lazy(() => import('./src/pages/Apis.tsx')), words: ['api', 'openapi', 'keys', 'curl', 'search', 'апі', 'ключі'] },
     { path: '/practice', title: 'Practice', page: lazy(() => import('./src/pages/Practice.tsx')), words: ['try', 'learn', 'sandbox', 'test', 'практика', 'спробувати'], needsSignIn: true },
     { path: '/compare', title: 'Compare clouds', page: lazy(() => import('./src/pages/Compare.tsx')), words: ['aws', 'google', 'vercel', 'порівняти', 'хмари'] },
