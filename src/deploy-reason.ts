@@ -8,6 +8,7 @@ const WHY: [RegExp, string][] = [
   [/^the website in .+ has no build script and index\.html/, 'Ship runs a website together with its API only when Vite builds it. The website needs a build script and an index.html.'],
   [/^build made no dist/, 'The build ended without an error, but its result was not found. Ship looks for an index.html in dist, build or out.'],
   [/^build failed: [\s\S]*(?:can only install packages when|package-lock\.json.*(?:sync|not match))/i, 'package-lock.json does not match package.json. Run npm install, commit both files and deploy again.'],
+  [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code ERESOLVE\b/, 'Two packages need different versions of the same package. Run npm install on your computer, fix the versions it names, commit both files and deploy again.'],
   [/^build failed: [\s\S]*(?:heap out of memory|\bKilled\b)/, 'The build needed more memory than the computer has.'],
   [/^build failed: [\s\S]*(?:Cannot find module|ERR_MODULE_NOT_FOUND|Could not resolve|Failed to resolve import|Module not found)/, 'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.'],
   [/^build failed: [\s\S]*(?:: not found|command not found)/, 'The build uses a program that is not installed. Add it to package.json, commit and deploy again.'],
