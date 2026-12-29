@@ -155,6 +155,7 @@ export const NO_API: { host: string; name: string; why: string }[] = [
   { host: 'helpdock.flisk.si', name: 'Helpdock', why: 'It is paused.' },
   { host: 'traces.flisk.si', name: 'Flisk Traces', why: OWN },
   { host: 'founder.flisk.si', name: 'Founder', why: OWN },
+  { host: 'business.flisk.si', name: 'Flisk Business', why: OWN },
   { host: 'bot.flisk.si', name: 'Flisk Bot', why: 'Give it work through Flisk Jobs.' },
   { host: 'flisk.sh', name: 'Flisk CLI', why: LOCAL },
   { host: 'os.flisk.si', name: 'FliskOS', why: LOCAL },
@@ -169,6 +170,8 @@ export const NO_API: { host: string; name: string; why: string }[] = [
   { host: 'voto.flisk.si', name: 'Voto', why: LATER },
   { host: 'cmd.flisk.si', name: 'Command Comparer', why: READING },
   { host: 'learn.flisk.si', name: 'Flisk Learn', why: READING },
+  { host: 'mcps.flisk.si', name: 'Flisk MCPs', why: READING },
+  { host: 'trends.flisk.si', name: 'Flisk Trends', why: 'Its tables are files that you download on its page.' },
 ];
 
 /** The request of one API with the person's own site and repository in it, and an example where they have none. */

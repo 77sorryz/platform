@@ -1,5 +1,9 @@
 # Versions of @flisk-sh/sdk
 
+## 0.2.2
+
+The types of Still Supported have the new fields of that product: `release`, `releasedOn` and `endsOn`.
+
 ## 0.2.1
 
 The types of Link Preview have the new fields of that product.

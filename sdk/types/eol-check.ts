@@ -31,6 +31,12 @@ export interface components {
             version?: string;
             /** @enum {string} */
             status: "eol" | "ending" | "supported" | "unknown";
+            /** @description The release it belongs to, such as Node.js 18. */
+            release?: string;
+            /** @description The first day of that release. */
+            releasedOn?: string;
+            /** @description The last day of support, when one is announced. */
+            endsOn?: string;
             detail: string;
             /** @description What to do. */
             fix?: string;

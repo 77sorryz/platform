@@ -112,3 +112,8 @@ test('lines that end too early are a FliskError', async () => {
   const e = await createFlisk({ fetch: fake('{"a":1}\n{"b', 200).fetch }).check.all({ site: 'a.com' }).catch((x) => x);
   expect([e instanceof FliskError, e.code]).toEqual([true, 'bad_answer']);
 });
+test('the newest entry of the SDK changelog is the version that gets published', async () => {
+  const { version } = await Bun.file(new URL('../sdk/package.json', import.meta.url)).json();
+  const changelog = await Bun.file(new URL('../sdk/CHANGELOG.md', import.meta.url)).text();
+  expect(changelog.match(/^## (.+)$/m)[1]).toBe(version);
+});
