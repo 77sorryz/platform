@@ -48,7 +48,7 @@ function Start() {
   return (
     <OpeningPage title="Put your app online, then connect what it needs" lead="For developers. Start with React or bring your own code. Your code stays in your GitHub." picture={app}
       notice={isFailed && <Banner status="error" title="Sign-in did not finish" description="The sign-in link works for one minute, in the browser that started it. Try again." endContent={<Button size="sm" label="Sign in" href={signInUrl('/')} />} />}
-      action={<TargetInput label="Your GitHub repository or website" description="See where it can run and what to fix. Free, no sign-in." placeholder="owner/repo or example.com" button="Check it" size="lg" onTarget={(t) => go(checkUrl(t))} />}>
+      action={<TargetInput label="Your GitHub repository or website" description="See where it can run and what to fix. Free, no sign-in." placeholder="owner/repo or example.com" button="Check it" size="lg" hasAutoFocus onTarget={(t) => go(checkUrl(t))} />}>
       {startNew()}
       <Part title="What you can add">
         <Covers columns={4}>{ADDS.map((x) => <Cover key={x.name} title={x.name} href={x.to} picture={x.picture} color={x.color}><Text color="secondary">{x.about}</Text></Cover>)}</Covers>
