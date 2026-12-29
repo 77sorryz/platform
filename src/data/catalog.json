@@ -173,6 +173,13 @@
     "status": "active"
    },
    {
+    "name": "Flisk Business",
+    "url": "https://business.flisk.si",
+    "icon": "business",
+    "text": "Paste a link to what you sell. See whether people and AI can find you, and who to write to today.",
+    "status": "active"
+   },
+   {
     "name": "Founder",
     "url": "https://founder.flisk.si",
     "icon": "founder",
@@ -191,6 +198,13 @@
     "url": "https://cilytics.flisk.si",
     "icon": "cilytics",
     "text": "See which CI runs are red, slow or flaky across every repo of a GitHub org.",
+    "status": "active"
+   },
+   {
+    "name": "Flisk Trends",
+    "url": "https://trends.flisk.si",
+    "icon": "trends",
+    "text": "See what people play, watch and build on Flisk. A map that never ends, and charts over time.",
     "status": "active"
    },
    {
@@ -375,6 +389,13 @@
   "title": "MCP servers, plugins and skills",
   "text": "Add Flisk to Claude, Claude Code, Cursor, Codex or Gemini CLI.",
   "items": [
+   {
+    "name": "Flisk MCPs",
+    "url": "https://mcps.flisk.si",
+    "icon": "awesome",
+    "text": "Every Flisk MCP server with one line to add it, then the best official ones.",
+    "status": "active"
+   },
    {
     "name": "Build Me an App MCP",
     "url": "https://build.flisk.si/mcp",
