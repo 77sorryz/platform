@@ -318,7 +318,6 @@ export const words: Record<string, string> = {
   'A clear README': 'Зрозумілий README',
   'Looking for the workflow': 'Шукаємо workflow',
   'Its workflow is in your repository': 'Його workflow є у твоєму репозиторії',
-  'Not in this repository, or the repository is private': 'У цьому репозиторії немає, або репозиторій приватний',
   'No GitHub Actions found': 'GitHub Actions не знайдено',
   'Every action is pinned': 'Усі actions закріплено',
   'No versions to check were found': 'Не знайдено версій для перевірки',
@@ -561,6 +560,14 @@ export const words: Record<string, string> = {
   Colours: 'Кольори',
   Type: 'Шрифти',
   'Open the files': 'Відкрити файли',
+
+  // ---- your repositories, and adding GEL (the kit's RepoPicks)
+  'Your repositories': 'Твої репозиторії',
+  Working: 'Виконується',
+  'Loading your repositories': 'Завантажуємо твої репозиторії',
+  'A private repository is not listed here. Type its name.': 'Приватного репозиторію тут немає. Введи його назву.',
+  'Add GEL': 'Додати GEL',
+  'Not in this repository. GitHub opens with the file filled in: commit it': 'У цьому репозиторії немає. GitHub відкриється з готовим файлом: закоміть його',
 
   // ---- practice
   'New here? Try a demo project first': 'Уперше тут? Спершу спробуй демо-проєкт',

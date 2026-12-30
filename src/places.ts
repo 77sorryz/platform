@@ -62,6 +62,22 @@ jobs:
 
 /** GitHub's form for a new file, filled in. The person commits it. */
 export const newFile = (repo: string, branch: string, filename: string, value: string) => `https://github.com/${repo}/new/${branch}?${new URLSearchParams({ filename, value })}`;
+/** The workflow that runs GEL on every pull request, as GEL's README writes it. It reports and blocks nothing until the person says so. */
+export const GEL_WORKFLOW = `# GEL checks every pull request (https://gel.flisk.si/). Made on platform.flisk.si.
+name: GEL
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  gel:
+    permissions: { contents: read, checks: read, pull-requests: read }
+    uses: flisk-sh/gel/.github/workflows/gel.yml@v1
+    with: { gel_ref: v1 }
+`;
+
 /** GitHub's "new file" page with the workflow in it. The person reads it there and commits it. */
 export const newPageUrl = (repo: string, place?: Result, folder = place?.folder ?? '.', slug = slugOf(repo)) =>
   newFile(repo, place?.branch ?? 'main', '.github/workflows/flisk-pages.yml', pagesWorkflow(folder, slug));

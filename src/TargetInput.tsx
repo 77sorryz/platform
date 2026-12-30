@@ -1,8 +1,10 @@
-// One box for a website or a repository, with its button.
+// One box for a website or a repository, with its button. Where a repository fits, a signed-in person's own are under it: one press.
 import { useState } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import { InputGroup } from '@astryxdesign/core/InputGroup';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { VStack } from '@astryxdesign/core/Stack';
+import { RepoPicks } from '../kit/RepoPicks.tsx';
 import type { Target } from './api.ts';
 import { readTarget } from './target.ts';
 
@@ -26,11 +28,18 @@ export function TargetInput({ label, description, placeholder, button, size = 'm
     setIsBusy(true);
     try { await onTarget(t); } finally { setIsBusy(false); }
   };
-  return (
+  const box = (
     <InputGroup label={label} description={description} size={size} status={error ? { type: 'error', message: error } : undefined}>
       <TextInput label={label} isLabelHidden placeholder={placeholder} value={text} width="100%" onChange={(v) => { setText(v); setError(''); }} onEnter={() => { void submit(); }}
         hasAutoFocus={hasAutoFocus} autoComplete="url" autoCapitalize="none" hasAutoCorrect={false} hasSpellCheck={false} inputMode="url" enterKeyHint="go" />
       <Button variant={isQuiet ? 'secondary' : 'primary'} label={button} isLoading={isBusy} onClick={() => { void submit(); }} />
     </InputGroup>
+  );
+  if (want === 'site') return box;
+  return (
+    <VStack gap={3}>
+      {box}
+      <RepoPicks query={text} onPick={async (repo) => { setText(repo); setError(''); await onTarget({ site: '', repo }); }} />
+    </VStack>
   );
 }
