@@ -98,7 +98,7 @@ function Now(props: Props) {
       </VStack>
     );
   }
-  if (setup.current === 'analytics') return <AnalyticsSteps site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(app) || hasFailed} isAlwaysOn={isBuilt(app, place)} deploying={isBusy(app?.status) ? stepOf(app) : undefined}
+  if (setup.current === 'analytics') return <AnalyticsSteps repo={p.repo || undefined} login={props.login} site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(app) || hasFailed} isAlwaysOn={isBuilt(app, place)} deploying={isBusy(app?.status) ? stepOf(app) : undefined}
     failed={hasFailed ? whyFailed(app.reason) ?? `${app.reason ?? 'Ship has the log'}.` : undefined} onLook={onRead} onDeploy={() => onDeploy('ship')} />;
   return null;
 }

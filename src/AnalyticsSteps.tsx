@@ -11,12 +11,15 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { useAnnounce } from '@astryxdesign/core/hooks';
 import { analyticsDomain } from '../worker/hosts.js';
+import { AddByPull } from './AddByPull.tsx';
 import { analyticsNew } from './api.ts';
 import { analyticsTag } from './samples.ts';
 import type { Tag } from './setup.ts';
 
 export interface AnalyticsProps {
   site: string; tag: Tag; tagFor?: string | null;
+  /** With a repository the tag can be added by a pull request. */
+  repo?: string; login?: string;
   /** On Ship: how a new version goes online, and that the app sleeps. */
   isOnShip?: boolean;
   /** On Ship as finished files, which do not sleep. */
@@ -37,7 +40,7 @@ const Part = ({ title, text, children }: { title: string; text: string; children
   </VStack>
 );
 
-export function AnalyticsSteps({ site, tag, tagFor, isOnShip, isAlwaysOn, deploying, failed, onLook, onDeploy }: AnalyticsProps) {
+export function AnalyticsSteps({ site, repo, login, tag, tagFor, isOnShip, isAlwaysOn, deploying, failed, onLook, onDeploy }: AnalyticsProps) {
   // Which button is the main one, and nothing else: only the page itself turns the step green.
   const [isOpened, setIsOpened] = useState(false);
   // How the last press of "Check again" ended: null before the first one, '' when the page was read, or why it could not be.
@@ -59,6 +62,7 @@ export function AnalyticsSteps({ site, tag, tagFor, isOnShip, isAlwaysOn, deploy
         <HStack><Button variant={isOpened ? 'secondary' : 'primary'} label="Connect" href={analyticsNew(domain)} target="_blank" rel="noopener" onClick={() => setIsOpened(true)} /></HStack>
       </Part>
       <Part title="Put this tag in your page" text="Inside <head>. In a React app made with Vite that is index.html, and not a component. In Next.js it is app/layout.tsx, with a <head> above <body>.">
+        {repo && tag !== 'other' && <AddByPull ask={{ add: 'analytics', repo, site }} login={login} isMain={isOpened} />}
         <CodeBlock width="100%" isWrapped title="In the <head>" language="html" code={analyticsTag(domain)} />
       </Part>
       <Part title="Put the new version online" text={isOnShip ? `Commit and push. ${isAlwaysOn ? 'Ship' : 'While the app is awake, Ship'} deploys a push by itself within a few minutes. You can also deploy it yourself.` : 'Commit the change and publish the website as you always do.'}>

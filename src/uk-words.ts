@@ -567,6 +567,16 @@ export const words: Record<string, string> = {
   'Loading your repositories': 'Завантажуємо твої репозиторії',
   'A private repository is not listed here. Type its name.': 'Приватного репозиторію тут немає. Введи його назву.',
   'Add GEL': 'Додати GEL',
+  'Not in this repository. One press opens a pull request': 'У цьому репозиторії немає. Одне натискання відкриє pull request',
+  'It is in your repository already': 'Це вже є у твоєму репозиторії',
+  'No page with a <head> was found': 'Сторінки з <head> не знайдено',
+  'Copy the tag below into your page yourself.': 'Скопіюй тег нижче у свою сторінку вручну.',
+  'You asked for this before': 'Це вже просили раніше',
+  'The pull request is open': 'Pull request відкрито',
+  'Nothing changes until you merge it on GitHub.': 'Нічого не зміниться, доки не змерджиш його на GitHub.',
+  'Choose repositories': 'Обрати репозиторії',
+  'GEL checks every pull request. This adds one file to {}: .github/workflows/gel.yml. It can read your code and cannot change it.': 'GEL перевіряє кожен pull request. Це додає у {0} один файл: .github/workflows/gel.yml. Він може читати твій код і не може його змінити.',
+  'Or add the file yourself': 'Або додай файл вручну',
   'Not in this repository. GitHub opens with the file filled in: commit it': 'У цьому репозиторії немає. GitHub відкриється з готовим файлом: закоміть його',
 
   // ---- practice
