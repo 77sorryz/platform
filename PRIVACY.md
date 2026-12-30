@@ -28,6 +28,10 @@ The Search screen asks Flisk Search, in your name and only when you open it, for
 
 account.flisk.si can ask this site for a copy of your projects, or to delete them, when you ask for that there. For an hour after a deletion we remember its GitHub number, so that a mistake cannot delete many people at once.
 
+## Your repositories
+
+When you are signed in and a screen asks for a repository, your browser asks GitHub (api.github.com) for the public repositories of your account and of your public organizations, so that you can press one instead of typing it. GitHub receives your IP address and the account asked for. The list is kept in this tab for 5 minutes and is not sent to us.
+
 ## In your browser
 
 | Name | What it holds |

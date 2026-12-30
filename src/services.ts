@@ -6,7 +6,7 @@
 import { analyticsDomain, isSharedHost, isShortHost, tagCounts } from '../worker/hosts.js';
 import { analyticsNew, analyticsSite, shipPage, type PlaceId, type Result, type Results, type ShipApp } from './api.ts';
 import { whyFailed } from './deploy-reason.ts';
-import { newPageUrl } from './places.ts';
+import { GEL_WORKFLOW, newFile, newPageUrl } from './places.ts';
 
 export type WireState = 'on' | 'todo' | 'ready' | 'closed' | 'unknown' | 'wait';
 /** A dialog of the platform: one of the places, or the steps of Analytics. */
@@ -157,7 +157,7 @@ export const SERVICES: Service[] = [
       const g = results.gel;
       if (!g) return busy ? plain('wait', 'Looking for the workflow') : plain('ready', 'Not checked yet');
       if (g.state !== 'ok') return plain('unknown', g.message ?? 'No answer');
-      return g.found ? plain('on', 'Its workflow is in your repository', open('About', 'https://gel.flisk.si/')) : plain('todo', 'Not in this repository, or the repository is private', open('Install', 'https://gel.flisk.si/'));
+      return g.found ? plain('on', 'Its workflow is in your repository', open('About', 'https://gel.flisk.si/')) : plain('todo', 'Not in this repository. GitHub opens with the file filled in: commit it', open('Add GEL', newFile(repo, results.place?.branch ?? 'main', '.github/workflows/gel.yml', GEL_WORKFLOW)));
     },
   },
   {
