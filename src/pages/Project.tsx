@@ -22,7 +22,8 @@ import { EditDialog } from '../EditDialog.tsx';
 import { Glance, saidHere } from '../Glance.tsx';
 import { useProjects } from '../projects.tsx';
 import { Samples } from '../Samples.tsx';
-import { isBuilt, isUp } from '../services.ts';
+import { GelDialog } from '../AddByPull.tsx';
+import { gelFileUrl, isBuilt, isUp } from '../services.ts';
 import { Setup } from '../Setup.tsx';
 import { shownBySetup } from '../setup.ts';
 import { PracticeBanner } from '../PracticeBanner.tsx';
@@ -39,6 +40,7 @@ function One({ one: p }: { one: Project }) {
   const [isSure, setIsSure] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
+  const [isAddingGel, setIsAddingGel] = useState(false);
 
   const hidden = [...shownBySetup(setup, Boolean(p.site)), ...saidHere(known)];
 
@@ -81,13 +83,14 @@ function One({ one: p }: { one: Project }) {
                 {p.links.map((l) => <Button key={l.url} size="sm" label={l.kind === 'other' ? new URL(l.url).host : `${LINK_KINDS.find((k) => k.value === l.kind)?.label}: ${new URL(l.url).host}`} href={l.url} target="_blank" rel="noopener noreferrer" />)}
               </HStack>
             )}
-            <Others {...known} hide={hidden} onOpen={(id) => { if (id === 'analytics') setIsConnecting(true); else openDeploy(id); }} />
+            <Others {...known} hide={hidden} onOpen={(id) => { if (id === 'analytics') setIsConnecting(true); else if (id === 'gel') setIsAddingGel(true); else openDeploy(id); }} />
           </>
         )}
       </VStack>
       <EditDialog key={p.updated} project={p} isOpen={isEditing} setIsOpen={setIsEditing} onSaved={load} />
       {ship && <DeployDialog key={`deploy-${deploy.turn}`} repo={p.repo} login={login} app={ship.app} place={check.results.place} start={deploy.start} isOpen={deploy.isOpen} setIsOpen={(isOpen) => setDeploy((d) => ({ ...d, isOpen }))} onDone={ship.again} isPractice={isPractice} />}
-      {p.site && <AnalyticsDialog site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(ship?.app)} isAlwaysOn={isBuilt(ship?.app, results.place)} onLook={tryLook} onDeploy={() => { setIsConnecting(false); openDeploy('ship'); }} isOpen={isConnecting} setIsOpen={setIsConnecting} />}
+      {p.repo && <GelDialog repo={p.repo} login={login} fileUrl={gelFileUrl(p.repo, results)} isOpen={isAddingGel} setIsOpen={setIsAddingGel} />}
+      {p.site && <AnalyticsDialog repo={p.repo || undefined} login={login} site={p.site} tag={setup.tag} tagFor={setup.tagFor} isOnShip={isUp(ship?.app)} isAlwaysOn={isBuilt(ship?.app, results.place)} onLook={tryLook} onDeploy={() => { setIsConnecting(false); openDeploy('ship'); }} isOpen={isConnecting} setIsOpen={setIsConnecting} />}
       <AlertDialog isOpen={isSure} onOpenChange={setIsSure} title={`Remove ${p.name}?`} description="It goes from your list here. The website, the repository and the app on Ship stay as they are." cancelLabel="Keep" actionLabel="Remove" onAction={remove} />
     </Page>
   );

@@ -112,3 +112,6 @@ export interface ComputersAnswer { computers: Computer[]; hasProvider: boolean |
 export interface Agent { name: string; connectors: string[]; created: string; lastUsed: string | null; callsToday: number; recent: { at: string; connector: string | null; action: string; failed: boolean }[] }
 export interface AgentsAnswer { agents: Agent[]; waiting: { connector: string; summary: string; expires: string }[] }
 export const stopComputer = (id: string) => changing(call<{ stopped: true }>(`/api/computers/${encodeURIComponent(id)}`, { method: 'DELETE' }));
+/** A pull request that adds the Analytics tag or GEL to a repository of the person (docs/adr/0028). */
+export interface Added { url: string | null; isEarlier: boolean; isThere: boolean; isNotFound: boolean }
+export const addByPull = (body: { add: 'gel'; repo: string } | { add: 'analytics'; repo: string; site: string }) => call<Added>('/api/pulls', { method: 'POST', body });

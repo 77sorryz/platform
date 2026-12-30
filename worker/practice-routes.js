@@ -34,6 +34,8 @@ export const ROUTES = [
   ['GET', '/api/computers', 'refused'],
   ['DELETE', '/api/computers/:id', 'refused'],
   ['GET', '/api/agents', 'refused'],
+  // Writes to a real repository.
+  ['POST', '/api/pulls', 'refused'],
   // Deletes the person's real data and signs them out.
   ['DELETE', '/api/me', 'refused'],
 ];

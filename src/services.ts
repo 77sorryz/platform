@@ -10,7 +10,7 @@ import { GEL_WORKFLOW, newFile, newPageUrl } from './places.ts';
 
 export type WireState = 'on' | 'todo' | 'ready' | 'closed' | 'unknown' | 'wait';
 /** A dialog of the platform: one of the places, or the steps of Analytics. */
-export type DialogId = PlaceId | 'analytics';
+export type DialogId = PlaceId | 'analytics' | 'gel';
 export interface Action { label: string; href?: string; opens?: DialogId }
 export interface Wire { state: WireState; text: string; action?: Action; page?: Action; score?: number; word?: string }
 /** What is known about a project. Everything can be missing: a visitor on the first page has none of it.
@@ -80,6 +80,9 @@ function pagesWire(repo: string, results: Results, busy: boolean | undefined, sa
   return place.page.online ? { ...plain('on', address, saved ? { label: 'Manage', opens: 'pages' } : undefined), page: open('Open', place.page.url) }
     : plain('todo', 'The workflow is there, but the page is not online yet', open('See its runs', `https://github.com/${repo}/actions/workflows/flisk-pages.yml`));
 }
+
+/** GitHub's "new file" page with GEL's workflow in it. */
+export const gelFileUrl = (repo: string, results: Results) => newFile(repo, results.place?.branch ?? 'main', '.github/workflows/gel.yml', GEL_WORKFLOW);
 
 export const SERVICES: Service[] = [
   {
@@ -152,12 +155,14 @@ export const SERVICES: Service[] = [
   },
   {
     id: 'gel', host: 'gel.flisk.si', name: 'Pull request guard', product: 'GEL', icon: '/icons/gel.svg', group: 'Check',
-    read({ repo, results, busy }) {
+    read({ repo, results, busy, isSaved, isPractice }) {
       if (!repo) return NEED_REPO;
       const g = results.gel;
       if (!g) return busy ? plain('wait', 'Looking for the workflow') : plain('ready', 'Not checked yet');
       if (g.state !== 'ok') return plain('unknown', g.message ?? 'No answer');
-      return g.found ? plain('on', 'Its workflow is in your repository', open('About', 'https://gel.flisk.si/')) : plain('todo', 'Not in this repository. GitHub opens with the file filled in: commit it', open('Add GEL', newFile(repo, results.place?.branch ?? 'main', '.github/workflows/gel.yml', GEL_WORKFLOW)));
+      if (g.found) return plain('on', 'Its workflow is in your repository', open('About', 'https://gel.flisk.si/'));
+      if (isSaved && !isPractice) return plain('todo', 'Not in this repository. One press opens a pull request', { label: 'Add GEL', opens: 'gel' });
+      return plain('todo', 'Not in this repository. GitHub opens with the file filled in: commit it', open('Add GEL', gelFileUrl(repo, results)));
     },
   },
   {

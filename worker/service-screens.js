@@ -1,6 +1,6 @@
 // What the screens "AI and keys", "Visitors", "Computers", "MCP" and "Search" ask the services for (docs/adr/0017, 0021 and 0022). `read` looks; `create` and
 // `remove` act, so index.ts asks for a fresh sign-in first. Each passes on only what its screen shows.
-import { analyticsDomain, parseSite, tagCounts } from './hosts.js';
+import { analyticsDomain, parseRepo, parseSite, tagCounts } from './hosts.js';
 import { ServiceError, serviceCaller } from './service-call.js';
 
 /** @typedef {{ id: string, body: any, site: string | null }} Asked */
@@ -16,8 +16,12 @@ const FLEET = {
   ...words('FLEET', 'Fleet'), origin: 'https://fleet.flisk.si',
   routes: { pod_list: ['GET', '/v1/pods'], connections: ['GET', '/v1/connections'], pod_stop: ['DELETE', '/v1/pods/{id}'] },
 };
-// Read only, and Connectors allows no more (flisk-sh/connectors ADR 0170): a yes and a disconnect stay on account.flisk.si.
-const CONNECTORS = { ...words('CONNECTORS', 'Flisk Connectors'), origin: 'https://connectors.flisk.si', routes: { agent_list: ['GET', '/service/agents'] } };
+// A yes to an agent and a disconnect stay on account.flisk.si (flisk-sh/connectors ADR 0170). The two changes are pull requests with
+// content that Connectors writes itself (its ADR 0177).
+const CONNECTORS = {
+  ...words('CONNECTORS', 'Flisk Connectors'), origin: 'https://connectors.flisk.si',
+  routes: { agent_list: ['GET', '/service/agents'], analytics_tag_add: ['POST', '/service/analytics-tag'], gel_add: ['POST', '/service/gel'] },
+};
 // Proving that a site is yours, and taking out a site or a page, stay on search.flisk.si (flisk-sh/connectors ADR 0171).
 const SEARCH = {
   ...words('SEARCH', 'Flisk Search'), origin: 'https://search.flisk.si',
@@ -130,6 +134,27 @@ export function agents(env, who, now) {
 }
 
 const SITE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** A pull request with the Analytics tag or with GEL in the person's repository (docs/adr/0028). @returns {Acts} */
+export function pulls(env, who, now) {
+  const call = serviceCaller(CONNECTORS, env, who, now);
+  return {
+    async read() { throw notFound(); },
+    async create({ body }) {
+      const repo = typeof body?.repo === 'string' ? parseRepo(body.repo) : null;
+      if (!repo) throw new ServiceError(400, 'Write the repository as owner/name.');
+      let made;
+      if (body.add === 'gel') made = await call('gel_add', { body: { repo } });
+      else {
+        const typed = body.add === 'analytics' && typeof body.site === 'string' ? parseSite(body.site) : null;
+        if (!typed) throw new ServiceError(400, 'That does not look like a public website address.');
+        made = await call('analytics_tag_add', { body: { repo, domain: analyticsDomain(typed.site) } });
+      }
+      const url = typeof made.url === 'string' && made.url.startsWith('https://github.com/') ? made.url : null;
+      return { url, isEarlier: Boolean(made.earlier), isThere: Boolean(made.already), isNotFound: made.found === false };
+    },
+  };
+}
 
 /** Keys of the Search API, and the person's sites in its index. @returns {Acts} */
 export function search(env, who, now) {
