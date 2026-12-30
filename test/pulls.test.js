@@ -5,7 +5,7 @@ import { practiceKind } from '../worker/practice-routes.js';
 import { readWires } from '../src/services.ts';
 
 const key = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);
-const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', key.privateKey)).toString('base64');
+const pkcs8 = Buffer.from(await crypto.subtle.exportKey('pkcs8', key.privateKey)).toString('base64url');
 
 function connectors(answer, status = 200) {
   const asked = [];
