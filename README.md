@@ -14,6 +14,7 @@ No app yet? [Start a project](https://platform.flisk.si/start) shows how to make
 | --- | --- |
 | **Start** | Commands for React, Next.js, and React with an API, from an empty folder to a public address ([ADR 0014](docs/adr/0014-the-platform-starts-from-the-developers-app.md)) |
 | **Starter page** | One press puts a page of ours online under your name, with no provider account. Then three steps make it yours ([ADR 0024](docs/adr/0024-count-the-steps-and-start-with-one-press.md)) |
+| **Welcome** | A new account can try a demo project in practice, or skip it ([ADR 0026](docs/adr/0026-a-new-account-can-try-a-demo-project.md)) |
 | **Setup** | Four steps from a repository to a live website with visits. A step is done when Ship, GitHub or the page says so, never because you pressed "done" ([ADR 0015](docs/adr/0015-a-project-sets-itself-up-step-by-step.md)) |
 | **Connections** | One line for each service: connected, to do, ready, or not open yet |
 | **Deploy** | An app that is built first or has a server goes to Ship, and files that are ready go to Pages. The platform says which fits ([ADR 0012](docs/adr/0012-a-project-is-deployed-where-it-fits.md)) |

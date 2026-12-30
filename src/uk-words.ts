@@ -570,6 +570,15 @@ export const words: Record<string, string> = {
   'Not in this repository. GitHub opens with the file filled in: commit it': 'У цьому репозиторії немає. GitHub відкриється з готовим файлом: закоміть його',
 
   // ---- practice
+  'New here? Try a demo project first': 'Уперше тут? Спершу спробуй демо-проєкт',
+  'A small to-do app is ready for you. It opens in practice: nothing is real, nothing costs money and nothing changes in your GitHub.': 'Для тебе готовий невеликий застосунок зі списком справ. Він відкривається в практиці: усе несправжнє, нічого не коштує, і в твоєму GitHub нічого не змінюється.',
+  'See what its page says about the repository.': 'Подивися, що його сторінка каже про репозиторій.',
+  'Press Deploy and watch each step.': 'Натисни «Деплой» і простеж за кожним кроком.',
+  'Leave practice, then add your own project.': 'Вийди з практики й додай власний проєкт.',
+  'Open the demo project': 'Відкрити демо-проєкт',
+  'Skip': 'Пропустити',
+  'This is the demo project': 'Це демо-проєкт',
+  'Press Deploy and watch each step. When you are done, leave practice and add your own project.': 'Натисни «Деплой» і простеж за кожним кроком. Коли закінчиш, вийди з практики й додай власний проєкт.',
   'You are practising. Nothing here is real.': 'Це практика. Тут усе несправжнє.',
   'These projects are only for trying things. Nothing is deployed, nothing is public, nothing costs money. It ends on {}.': 'Ці проєкти лише для спроб. Нічого не деплоїться, не стає публічним і не коштує грошей. Практика завершиться {0}.',
   'Try Platform with projects of your own that are not real.': 'Спробуй платформу на власних несправжніх проєктах.',

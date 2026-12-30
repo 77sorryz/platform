@@ -43,6 +43,7 @@ When you are signed in and a screen asks for a repository, your browser asks Git
 | `platform_lang` | The language of the link that opened this tab, or the one you chose here before the cookie above |
 | `platform_signed_out` | In this tab only: that you were signed out, so that a sign-in is counted once |
 | `platform_starter` | In this tab only: when you pressed the button of the starter page, so that it goes on after the sign-in. It is used once, within 15 minutes |
+| `platform_welcomed` | That you opened the demo project or skipped it, so the welcome does not come back |
 | `platform_sidebar` | How wide the menu is, and if it is folded |
 
 Flisk Analytics counts visits to these pages. It sets no cookies. It also counts six steps by their name and the page they happened on: something was checked, a person signed in, saved a project, pressed Deploy, was asked for a provider, and an app went online. We send it no repository, website or GitHub name with them. Practice is not counted. Your picture comes from github.com when you are signed in.
