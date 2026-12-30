@@ -1,4 +1,4 @@
-// One press puts a change in the person's repository as a pull request (docs/adr/0028). They read it and merge it on GitHub.
+// One press puts a change in the person's repository as a pull request (docs/adr/0029). They read it and merge it on GitHub.
 import { useState } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { Button } from '@astryxdesign/core/Button';

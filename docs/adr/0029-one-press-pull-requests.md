@@ -1,4 +1,4 @@
-# 0028. One press opens a pull request with the Analytics tag or GEL
+# 0029. One press opens a pull request with the Analytics tag or GEL
 
 Status: Accepted (2026-12-30, by the owner: "Yes, do it"). Follows [0027](0027-press-your-repository.md) and flisk-sh/connectors ADR 0177.
 

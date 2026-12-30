@@ -1,4 +1,4 @@
-// One press asks Connectors for a pull request, and passes on only what the screen shows (docs/adr/0028).
+// One press asks Connectors for a pull request, and passes on only what the screen shows (docs/adr/0029).
 import { describe, expect, test } from 'bun:test';
 import { pulls } from '../worker/service-screens.js';
 import { practiceKind } from '../worker/practice-routes.js';
