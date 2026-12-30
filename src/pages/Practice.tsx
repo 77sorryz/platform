@@ -10,7 +10,7 @@ import { endDay } from '../PracticeBanner.tsx';
 import { useProjects } from '../projects.tsx';
 
 export default function Practice() {
-  const { practice, practise } = useProjects();
+  const { practice, practise, openDemo } = useProjects();
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
   const run = async (what: 'start' | 'reset' | 'leave') => {
@@ -18,6 +18,7 @@ export default function Practice() {
     setBusy(true);
     try { await practise(what); } catch (e) { setProblem(wordsOf(e)); } finally { setBusy(false); }
   };
+  const demo = async () => { setProblem(''); setBusy(true); try { await openDemo(); } catch (e) { setProblem(wordsOf(e)); } finally { setBusy(false); } };
   const active = practice?.active;
   return (
     <Page title="Practice" about="Try Platform with projects of your own that are not real." width="text">
@@ -40,7 +41,10 @@ export default function Practice() {
               <Button label="Leave practice" isDisabled={busy} onClick={() => { void run('leave'); }} />
             </>
           ) : (
-            <Button variant="primary" label="Start practice" isDisabled={busy || !practice} onClick={() => { void run('start'); }} />
+            <>
+              <Button variant="primary" label="Start practice" isDisabled={busy || !practice} onClick={() => { void run('start'); }} />
+              <Button label="Open the demo project" isDisabled={busy || !practice} onClick={() => { void demo(); }} />
+            </>
           )}
         </HStack>
         {active && <Text type="supporting" color="secondary">Reset practice empties it and starts the 7 days again. Leave practice deletes it now.</Text>}

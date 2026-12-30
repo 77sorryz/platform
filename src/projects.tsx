@@ -8,6 +8,7 @@ import { useSession, wordsOf } from '../kit/session.tsx';
 import { addProject, deleteMyData, leavePractice, CHANGED, listProjects, practiceState, shipApps, resetPractice, startPractice, type PracticeState, type Project, type Target } from './api.ts';
 import catalog from './data/catalog.json';
 import { apps } from './app-screens.ts';
+import { DEMO_REPO, setWelcomed } from './demo.ts';
 import { useSaid, withSaid } from './said.ts';
 import { useSiteDots } from './useCheck.ts';
 import { Watch } from './Watch.tsx';
@@ -40,6 +41,8 @@ interface Shared {
   load: () => Promise<void>;
   /** Saves a project and opens it. */
   add: (t: Target) => Promise<void>;
+  /** Adds the demo project in a practice session and opens it. */
+  openDemo: () => Promise<void>;
   askDelete: () => void;
   /** Practice: a session with data of its own. `active` is false when the person is not in it. null: not read yet. */
   practice: PracticeState | null;
@@ -67,6 +70,17 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
     setPractice(await { start: startPractice, reset: resetPractice, leave: leavePractice }[what]());
     await load();
   }, [load]);
+  // The welcome's demo (docs/adr/0026): practice first, so the project is never one of the person's own. Not counted as a step.
+  const openDemo = useCallback(async () => {
+    const wasActive = Boolean(practice?.active);
+    const state = wasActive ? practice! : await startPractice();
+    let id: string;
+    try { id = (await addProject({ site: '', repo: DEMO_REPO })).id; } catch (e) { if (!wasActive) await leavePractice().catch(() => {}); throw e; }
+    setWelcomed();
+    setPractice(state);
+    await load();
+    go(`/p/${id}`);
+  }, [practice, load]);
   const add = useCallback(async (t: Target) => { const p = await addProject(t); count('saved'); await load(); go(`/p/${p.id}`); }, [load]);
   const askDelete = useCallback(() => { setProblem(''); setIsSure(true); }, []);
   const { path } = useRoute();
@@ -86,7 +100,7 @@ export function ProjectsProvider({ children }: { children: ReactNode }) {
   // The Overview of an app asks for itself (Glance.tsx).
   const shown = projects?.find((p) => p.id === shownId(projects, path));
   const watched = isReal && shown && !(open?.id === shown.id && !open.part) ? shown : undefined;
-  const value = useMemo(() => ({ dots, projects, error, load, add, askDelete, practice, practise }), [dots, projects, error, load, add, askDelete, practice, practise]);
+  const value = useMemo(() => ({ dots, projects, error, load, add, openDemo, askDelete, practice, practise }), [dots, projects, error, load, add, openDemo, askDelete, practice, practise]);
   return (
     <Projects value={value}>
       {watched && <Watch key={watched.id} p={watched} login={who?.login} />}

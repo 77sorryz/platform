@@ -19,10 +19,12 @@ import { UpMark } from '../Connections.tsx';
 import app from '../opening.svg';
 import { useProjects } from '../projects.tsx';
 import { PracticeBanner } from '../PracticeBanner.tsx';
+import { setWelcomed, wasWelcomed } from '../demo.ts';
 import { COURSE_URL } from '../samples.ts';
 import { STARTS } from '../starts.ts';
 import { TargetInput } from '../TargetInput.tsx';
 import { useCheck } from '../useCheck.ts';
+import { Welcome } from '../Welcome.tsx';
 
 // Only what a new project can use today.
 const ADDS = [
@@ -71,10 +73,13 @@ function ProjectCard({ p }: { p: Project }) {
 }
 
 function Overview() {
-  const { projects, error, load } = useProjects();
+  const { projects, error, load, practice } = useProjects();
+  const [isWelcomed, setIsWelcomed] = useState(wasWelcomed);
+  const skip = () => { setWelcomed(); setIsWelcomed(true); };
   const body = () => {
     if (!projects) return <LoadingRows label="Loading your projects" />;
     if (error && !projects.length) return <Failed message={error} onRetry={() => { void load(); }} />;
+    if (!projects.length && !isWelcomed && practice?.active === false) return <Welcome onSkip={skip} />;
     if (!projects.length) return <VStack gap={8}><Empty icon={FolderIcon} title="No projects yet" message="Start with React, or add a repository or a website that you already have."
       action={(
         <VStack gap={4} hAlign="center">

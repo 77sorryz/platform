@@ -16,6 +16,7 @@ import { AnalyticsDialog } from '../AnalyticsSteps.tsx';
 import { newDesignUrl } from '../places.ts';
 import { lastCheck, Others, UpMark } from '../Connections.tsx';
 import { DeployDialog } from '../DeployDialog.tsx';
+import { DEMO_REPO } from '../demo.ts';
 import { Design } from '../Design.tsx';
 import { EditDialog } from '../EditDialog.tsx';
 import { Glance, saidHere } from '../Glance.tsx';
@@ -67,6 +68,7 @@ function One({ one: p }: { one: Project }) {
       bar={<TabList value={shown} onChange={setTab}><Tab value="connections" label="Connections" /><Tab value="code" label="Code for this project" />{design && <Tab value="design" label="Design" />}</TabList>}>
       <VStack gap={8}>
         <PracticeBanner />
+        {isPractice && p.repo === DEMO_REPO && <Banner status="info" title="This is the demo project" description="Press Deploy and watch each step. When you are done, leave practice and add your own project." />}
         {(problem || check.error) && <Banner status="error" title={problem || check.error} />}
         {shown === 'design' && design ? <Design repo={p.repo} design={design} /> : shown === 'code' ? <Samples site={p.site} repo={p.repo} /> : (
           <>
