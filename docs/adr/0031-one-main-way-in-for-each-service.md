@@ -1,6 +1,6 @@
 # 0031. Each core service has one main way in for a program
 
-Status: Proposed (2026-12-31). Asked by Kate. If accepted, it changes [A program can use it too](https://github.com/flisk-sh/.github/blob/main/docs/PRODUCT.md#a-program-can-use-it-too), and narrows [0022](0022-every-product-has-an-api.md) and [0025](0025-descriptions-first-then-one-sdk-on-npm.md) for new work.
+Status: Accepted (2026-12-31, by Kate, on a card: "Accept and build"). It changes [A program can use it too](https://github.com/flisk-sh/.github/blob/main/docs/PRODUCT.md#a-program-can-use-it-too), and narrows [0022](0022-every-product-has-an-api.md) and [0025](0025-descriptions-first-then-one-sdk-on-npm.md) for new work.
 
 ## In short
 
