@@ -9,6 +9,8 @@ const WHY: [RegExp, string][] = [
   [/^build made no dist/, 'The build ended without an error, but its result was not found. Ship looks for an index.html in dist, build or out.'],
   [/^start failed: [\s\S]*\bERR_REQUIRE_ESM\b/, 'A package in the app is written only as an ES module, and the app loads it with require(). Load it with import, or use an older version of the package.'],
   [/^build failed: [\s\S]*(?:can only install packages when|package-lock\.json.*(?:sync|not match))/i, 'package-lock.json does not match package.json. Run npm install, commit both files and deploy again.'],
+  [/^build failed: [\s\S]*\bERR_PNPM_OUTDATED_LOCKFILE\b/, 'pnpm-lock.yaml does not match package.json. Run pnpm install, commit both files and deploy again.'],
+  [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code EINTEGRITY\b/, 'A downloaded package did not match its checksum in the lockfile. Run npm install on your computer, commit the updated lockfile and deploy again.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code ERESOLVE\b/, 'Two packages need different versions of the same package. Run npm install on your computer, fix the versions it names, commit both files and deploy again.'],
   [/^build failed: [\s\S]*(?:heap out of memory|\bKilled\b)/, 'The build needed more memory than the computer has.'],
   [/^build failed: [\s\S]*(?:Cannot find module|ERR_MODULE_NOT_FOUND|Could not resolve|Failed to resolve import|Module not found)/, 'The build did not find a file or a package. Check that it is in the repository or in package.json, and that the capital letters in its name match.'],
