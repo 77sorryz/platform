@@ -22,12 +22,12 @@ Most calls need no key. These do, and each key works only for its own product:
 
 | Option | For | Get it |
 | --- | --- | --- |
-| `inferenceKey` | `ai` | [inference.flisk.si](https://inference.flisk.si/?section=keys) |
+| `inferenceKey` | `ai` | [inference.flisk.si](https://inference.flisk.si/keys) |
 | `searchKey` | `search` | [search.flisk.si](https://search.flisk.si/console/keys) |
-| `fleetKey` | `pods` | [fleet.flisk.si](https://fleet.flisk.si/console?section=keys) |
+| `fleetKey` | `pods` | [fleet.flisk.si](https://fleet.flisk.si/keys) |
 | `analyticsKey` | `analytics` | [analytics.flisk.si](https://analytics.flisk.si/tokens) |
 | `partnersKey` | `partners.sites` | [partners.flisk.si](https://partners.flisk.si/developers) |
-| `hostKey` | `hosts.list`, `hosts.get`, `hosts.providers` | [host.flisk.si](https://host.flisk.si/console?section=keys) |
+| `hostKey` | `hosts.list`, `hosts.get`, `hosts.providers` | [host.flisk.si](https://host.flisk.si/keys) |
 
 ```js
 const flisk = createFlisk({ inferenceKey: process.env.FLISK_API_KEY, searchKey: process.env.FLISK_SEARCH_KEY });

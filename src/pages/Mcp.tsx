@@ -1,5 +1,6 @@
 // MCP in the platform: the servers a person keeps, and the agents they connected to Flisk Connectors, what they did and what waits for a yes (docs/adr/0021). It only reads: a yes, a no
 // and a disconnect are on account.flisk.si. The first tab has the servers themselves (docs/adr/0023).
+import { useEffect } from 'react';
 import { Banner } from '@astryxdesign/core/Banner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Tab, TabList } from '@astryxdesign/core/TabList';
@@ -75,9 +76,12 @@ function Agents() {
 }
 
 export default function Mcp() {
-  const { query } = useRoute();
-  const tab = query.get('tab') === 'agents' ? 'agents' : 'servers';
-  const setTab = (next: string) => go(next === 'agents' ? '/agents?tab=agents' : '/agents', { replace: true });
+  const { path, query } = useRoute();
+  // Each tab has its own path (.github ADR-0024); `?tab=agents`, the address before, leads there.
+  const old = query.get('tab') === 'agents';
+  useEffect(() => { if (old) go('/agents/connected', { replace: true }); }, [old]);
+  const tab = path === '/agents/connected' ? 'agents' : 'servers';
+  const setTab = (next: string) => go(next === 'agents' ? '/agents/connected' : '/agents', { replace: true });
   return (
     <Page title="MCP" about="Tools for your agents, and what your agents did" width="mixed"
       actions={tab === 'agents' ? <Button label="Manage" aria-label="Manage: Flisk Account" href={SERVICE.url} target="_blank" rel="noopener" /> : undefined}
