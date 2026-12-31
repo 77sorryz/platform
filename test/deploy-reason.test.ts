@@ -12,6 +12,8 @@ test.each([
   ['the website in web has no build script and index.html: Ship runs a website together with its API only when Vite builds it, for now', 'needs a build script'],
   ['build made no dist, build or out folder with an index.html', 'result was not found'],
   ['build failed: npm error `npm ci` can only install packages when your package.json and package-lock.json are in sync.', 'does not match package.json'],
+  ['build failed: ERR_PNPM_OUTDATED_LOCKFILE Cannot install with frozen-lockfile because pnpm-lock.yaml is not up to date with package.json', 'pnpm-lock.yaml does not match package.json'],
+  ['build failed: npm error code EINTEGRITY, sha512-abc integrity checksum failed', 'did not match its checksum'],
   ['build failed: npm error code ERESOLVE', 'need different versions of the same package'],
   ['build failed: npm ERR! code ERESOLVE', 'need different versions of the same package'],
   ['build failed: npm error code ERESOLVEX', 'ended with an error'],
