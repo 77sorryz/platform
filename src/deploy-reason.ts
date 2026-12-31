@@ -7,6 +7,7 @@ const WHY: [RegExp, string][] = [
   [/^the API in .+ has no package\.json with a start script/, 'The API has no start script. Add one to its package.json.'],
   [/^the website in .+ has no build script and index\.html/, 'Ship runs a website together with its API only when Vite builds it. The website needs a build script and an index.html.'],
   [/^build made no dist/, 'The build ended without an error, but its result was not found. Ship looks for an index.html in dist, build or out.'],
+  [/^start failed: [\s\S]*\bERR_REQUIRE_ESM\b/, 'A package in the app is written only as an ES module, and the app loads it with require(). Load it with import, or use an older version of the package.'],
   [/^build failed: [\s\S]*(?:can only install packages when|package-lock\.json.*(?:sync|not match))/i, 'package-lock.json does not match package.json. Run npm install, commit both files and deploy again.'],
   [/^build failed: [\s\S]*\bnpm (?:error|ERR!) code ERESOLVE\b/, 'Two packages need different versions of the same package. Run npm install on your computer, fix the versions it names, commit both files and deploy again.'],
   [/^build failed: [\s\S]*(?:heap out of memory|\bKilled\b)/, 'The build needed more memory than the computer has.'],

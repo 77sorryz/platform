@@ -11,6 +11,7 @@ test.each([
   ['the API in api has no package.json with a start script: Ship runs JavaScript and TypeScript APIs only, for now', 'has no start script'],
   ['the website in web has no build script and index.html: Ship runs a website together with its API only when Vite builds it, for now', 'needs a build script'],
   ['build made no dist, build or out folder with an index.html', 'result was not found'],
+  ['start failed: Error [ERR_REQUIRE_ESM]: require() of ES Module not supported', 'written only as an ES module'],
   ['build failed: npm error `npm ci` can only install packages when your package.json and package-lock.json are in sync.', 'does not match package.json'],
   ['build failed: npm error code ERESOLVE', 'need different versions of the same package'],
   ['build failed: npm ERR! code ERESOLVE', 'need different versions of the same package'],
