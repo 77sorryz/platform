@@ -21,6 +21,8 @@ test.each([
   ['build failed: npm error engine Unsupported engine: wanted: {"node":">=20"} (current: {"node":"18.19.0"})', 'newer Node version'],
   ['build failed: npm error code ENOTFOUND, getaddrinfo ENOTFOUND registry.npmjs.org', 'could not reach the package registry'],
   ['build failed: npm error code ERESOLVEX', 'ended with an error'],
+  // npm only warns about the engine and goes on: the failure is the later line.
+  ['build failed: npm warn EBADENGINE Unsupported engine\nvite v7 building\nsh: 1: tsc: not found', 'not installed'],
   ['build failed: sh: 1: vite: not found', 'not installed'],
   ["build failed: Error: Cannot find module './App.jsx'", 'did not find a file'],
   ['build failed: FATAL ERROR: Reached heap limit Allocation failed - JavaScript heap out of memory', 'more memory'],

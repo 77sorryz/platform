@@ -90,6 +90,9 @@ describe('reading a page', () => {
     expect(found).toBe(`${'a'.repeat(139)}…`);
     expect(found.length).toBe(140);
   });
+  test('a cut does not leave half an emoji', () => {
+    expect(findTitle(`<title>${'a'.repeat(138)}😀bb</title>`)).toBe(`${'a'.repeat(138)}…`);
+  });
   test('a title of 140 characters or less is unchanged', () => {
     const title = 'a'.repeat(140);
     expect(findTitle(`<title>${title}</title>`)).toBe(title);
