@@ -98,7 +98,7 @@ ICE is impact, confidence and ease, each from 1 to 10, multiplied. The scores ar
 
 | Step | Impact | Confidence | Ease | ICE |
 | --- | --- | --- | --- | --- |
-| **P0.** Read-only call in Connectors | 6 | 7 | 9 | 378 |
+| **P0.** Read-only call in Connectors | 6 | 6 | 9 | 324 |
 | **P0.** Business MCP with two tools, and its connector | 7 | 5 | 7 | 245 |
 | **P1.** Pages connector, and stop in the Ship connector | 5 | 5 | 7 | 175 |
 | **P1.** Decision on errors of your own app (open Traces) | 7 | 5 | 4 | 140 |
