@@ -25,7 +25,7 @@ export function samples({ site, repo }: Target): Sample[] {
       ],
     },
     {
-      id: 'search', name: 'Search', text: 'Pages from the web, with their text. 200 calls a day for you, 5,000 for everyone.', link: { label: 'Get a key', href: 'https://search.flisk.si/console/keys' },
+      id: 'search', name: 'Search', text: 'Pages from the web, with their text. 200 calls a day for you, 5,000 for everyone.', link: { label: 'Get a key', href: 'https://search.flisk.si/keys' },
       code: [{ title: 'search.js', language: 'javascript', code: `import { createFlisk } from './sdk.js';\n\nconst flisk = createFlisk({ searchKey: process.env.FLISK_SEARCH_KEY });\nconst { results } = await flisk.search.find('react compiler', { numResults: 5 });\nfor (const r of results) console.log(r.title, r.url);` }],
     },
     {
