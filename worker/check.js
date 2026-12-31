@@ -36,8 +36,12 @@ export function findTracker(html) {
   return null;
 }
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" };
-export const findTitle = (html) => (/<title(?:\s[^<>]*)?>([^<]{1,300})/i.exec(html)?.[1] ?? '')
-  .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e]).replace(/\s+/g, ' ').trim().slice(0, 140);
+export const findTitle = (html) => {
+  const title = (/<title(?:\s[^<>]*)?>([^<]{1,300})/i.exec(html)?.[1] ?? '')
+    .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e]).replace(/\s+/g, ' ').trim();
+  // A cut between the two halves of an emoji would leave a broken character.
+  return title.length > 140 ? `${title.slice(0, 139).replace(/[\uD800-\uDBFF]$/, '')}…` : title;
+};
 
 /** Is the site up, how fast, where is it hosted, and is the analytics tag in the page. */
 export async function checkSite(site, { fetch: fetchFn = fetch, clock = () => performance.now() } = {}) {
