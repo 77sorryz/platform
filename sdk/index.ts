@@ -55,13 +55,13 @@ type Options<Call, Without extends PropertyKey = never> = Omit<Query<Call>, With
 
 /** The keys, each only for the calls that need it. Keep them on your server. */
 export interface FliskOptions {
-  /** From https://inference.flisk.si/?section=keys */
+  /** From https://inference.flisk.si/keys */
   inferenceKey?: string;
-  /** From https://fleet.flisk.si/console?section=keys */
+  /** From https://fleet.flisk.si/keys */
   fleetKey?: string;
   /** From https://search.flisk.si/console/keys */
   searchKey?: string;
-  /** From https://host.flisk.si/console?section=keys */
+  /** From https://host.flisk.si/keys */
   hostKey?: string;
   /** From https://analytics.flisk.si/tokens */
   analyticsKey?: string;
