@@ -26,7 +26,7 @@ const q = encodeURIComponent;
 export const APIS: Api[] = [
   {
     host: 'search.flisk.si', name: 'Search', does: 'Finds pages on the web, with the text of each page if you ask for it.',
-    key: { href: 'https://search.flisk.si/console/keys', env: 'FLISK_SEARCH_KEY' }, docs: 'https://search.flisk.si/openapi.json', isOpenApi: true,
+    key: { href: 'https://search.flisk.si/keys', env: 'FLISK_SEARCH_KEY' }, docs: 'https://search.flisk.si/openapi.json', isOpenApi: true,
     code: () => ({ path: '/v1/search', method: 'POST', body: { query: 'react compiler', numResults: 5 } }),
   },
   {
@@ -45,7 +45,7 @@ export const APIS: Api[] = [
   },
   {
     host: 'analytics.flisk.si', name: 'Flisk Analytics', does: 'Reads the visits of your websites, and adds a website.',
-    key: { href: 'https://analytics.flisk.si/tokens', env: 'FLISK_ANALYTICS_KEY' }, docs: 'https://analytics.flisk.si/openapi.json', isOpenApi: true,
+    key: { href: 'https://analytics.flisk.si/keys', env: 'FLISK_ANALYTICS_KEY' }, docs: 'https://analytics.flisk.si/openapi.json', isOpenApi: true,
     code: () => ({ path: '/api/sites' }),
   },
   {
