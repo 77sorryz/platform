@@ -81,6 +81,16 @@ describe('reading a page', () => {
     expect(hostedOn(new Headers({ server: 'cloudflare', 'x-vercel-id': '1' }))).toBe('Vercel');
     expect(hostedOn(new Headers())).toBeNull();
   });
+  test('a long title ends with an ellipsis and stays 140 characters', () => {
+    const title = 'a'.repeat(200);
+    const found = findTitle(`<title>${title}</title>`);
+    expect(found).toBe(`${'a'.repeat(139)}…`);
+    expect(found.length).toBe(140);
+  });
+  test('a title of 140 characters or less is unchanged', () => {
+    const title = 'a'.repeat(140);
+    expect(findTitle(`<title>${title}</title>`)).toBe(title);
+  });
   test('stops reading a very large page', async () => {
     let sent = 0;
     const body = new ReadableStream({ pull(c) { sent++; c.enqueue(new Uint8Array(1000).fill(97)); } });

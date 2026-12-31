@@ -36,8 +36,11 @@ export function findTracker(html) {
   return null;
 }
 const ENTITY = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", '#x27': "'" };
-export const findTitle = (html) => (/<title[^>]{0,200}>([^<]{1,300})/i.exec(html)?.[1] ?? '')
-  .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e]).replace(/\s+/g, ' ').trim().slice(0, 140);
+export const findTitle = (html) => {
+  const title = (/<title[^>]{0,200}>([^<]{1,300})/i.exec(html)?.[1] ?? '')
+    .replace(/&(amp|lt|gt|quot|#39|#x27);/g, (_, e) => ENTITY[e]).replace(/\s+/g, ' ').trim();
+  return title.length > 140 ? `${title.slice(0, 139)}…` : title;
+};
 
 /** Is the site up, how fast, where is it hosted, and is the analytics tag in the page. */
 export async function checkSite(site, { fetch: fetchFn = fetch, clock = () => performance.now() } = {}) {
